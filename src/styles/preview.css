@@ -537,6 +537,23 @@
 
 @media (max-width: 768px) {
   .preview-inner {
-    padding: 20px 18px 96px;
+    padding: 20px 18px 80px;
+  }
+  #preview h1 { font-size: 1.78em; }
+  #preview h2 { font-size: 1.36em; }
+  #preview li.task-item input[type="checkbox"] {
+    width: 21px;
+    height: 21px;
+    margin-top: 2px;
+  }
+  #preview li.task-item input[type="checkbox"]:checked::after {
+    left: 6.5px;
+    top: 2.5px;
+    width: 5.5px;
+    height: 10px;
+  }
+  #preview li.task-item {
+    gap: 11px;
+    margin-bottom: 9px;
   }
 }

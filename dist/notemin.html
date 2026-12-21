@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Notes Pro">
 <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Notes Pro</title>
@@ -1440,22 +1444,153 @@ body.focus-mode #btn-focus {
   }
 }
 
+.mobile-new-btn {
+  display: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--ios-tint);
+  color: var(--ios-tint-text);
+  padding: 0;
+  flex-shrink: 0;
+  box-shadow: var(--ios-shadow-sm);
+}
+.mobile-new-btn:hover:not(:disabled) {
+  background: var(--ios-tint-hover);
+}
+.mobile-new-btn .lucide {
+  width: 18px;
+  height: 18px;
+}
+
 @media (max-width: 768px) {
+  body {
+    height: var(--vvh, 100dvh);
+  }
   #sidebar {
     position: fixed;
     top: 0;
     left: 0;
     bottom: 0;
-    width: min(310px, 86vw);
+    width: min(328px, 88vw);
     margin-left: 0 !important;
-    transform: translateX(-100%);
+    transform: translateX(-104%);
     opacity: 1;
-    pointer-events: auto;
+    pointer-events: none;
+    visibility: hidden;
     box-shadow: none;
+    transition: transform var(--dur-panel) var(--ease-spring),
+                visibility 0s linear var(--dur-panel);
   }
   #sidebar.open {
     transform: translateX(0);
+    pointer-events: auto;
+    visibility: visible;
     box-shadow: var(--ios-shadow-lg);
+    transition: transform var(--dur-panel) var(--ease-spring),
+                visibility 0s linear 0s;
+  }
+
+  /* Prevent iOS Safari auto-zoom on focus */
+  .search-box input {
+    height: 38px;
+    font-size: 16px;
+  }
+  .filter-select {
+    font-size: 14px;
+    padding: 5px 4px;
+  }
+
+  /* Spacious touch rows on mobile sidebar */
+  .sidebar-header h1 {
+    font-size: 28px;
+  }
+  .btn-new-note {
+    height: 36px;
+    padding: 0 13px;
+    font-size: 14px;
+  }
+  .collection-tab {
+    height: 32px;
+    font-size: 13px;
+  }
+  .tag-filter-btn {
+    height: 28px;
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+  .note-card {
+    padding: 12px 13px;
+    padding-right: 76px;
+  }
+  .note-card-title {
+    font-size: 15px;
+  }
+  .note-card-snippet {
+    font-size: 13px;
+  }
+  /* Always expose pin/trash actions on touch screens (no hover!) */
+  .note-card-actions {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    gap: 2px;
+  }
+  .note-card.active .note-action-btn {
+    color: var(--ios-tint-text);
+    opacity: 0.85;
+  }
+  .note-action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .note-action-btn .lucide {
+    width: 15px;
+    height: 15px;
+  }
+  .accent-dot {
+    width: 24px;
+    height: 24px;
+  }
+  .ios-segment {
+    height: 34px;
+    font-size: 13px;
+  }
+
+  /* Native iOS-proportioned top navigation bar */
+  #topbar {
+    height: calc(54px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 10px 0;
+    gap: 6px;
+  }
+  #topbar .icon-btn,
+  #topbar .cmd-trigger {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 10px;
+  }
+  #topbar .lucide {
+    width: 20px;
+    height: 20px;
+  }
+  .mode-switch {
+    padding: 3px;
+    border-radius: 10px;
+  }
+  .mode-switch button {
+    height: 30px;
+    padding: 0 15px;
+    font-size: 13.5px;
+    border-radius: 7.5px;
   }
   .mode-switch button[data-mode="split"] {
     display: none;
@@ -1466,11 +1601,52 @@ body.focus-mode #btn-focus {
   .topbar-note-meta {
     display: none;
   }
+
+  /* Native iOS bottom toolbar replacing cramped desktop status strip */
+  #statusbar {
+    height: calc(52px + env(safe-area-inset-bottom, 0px));
+    padding: 0 12px env(safe-area-inset-bottom, 0px);
+    background: var(--ios-glass);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border-top: 0.5px solid var(--ios-separator);
+    font-size: 13px;
+  }
   #statusbar .hide-mobile {
     display: none;
   }
+  #btn-toggle-fmtbar {
+    height: 36px;
+    min-width: 40px;
+    padding: 0 10px;
+    border-radius: 9px;
+    font-size: 14px;
+  }
+  #statusbar #doc-theme-select {
+    max-width: 118px;
+    font-size: 13px;
+  }
+  #stat-words {
+    font-size: 12.5px;
+    color: var(--ios-text-secondary);
+    cursor: pointer;
+  }
+  .mobile-new-btn {
+    display: inline-flex;
+  }
   #resizer {
     display: none !important;
+  }
+}
+
+@media (hover: none) and (min-width: 769px) {
+  .note-card {
+    padding-right: 68px;
+  }
+  .note-card-actions {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
   }
 }
 
@@ -1824,9 +2000,69 @@ body.focus-mode #btn-focus {
 }
 
 @media (max-width: 768px) {
+  /* Move format bar into the thumb zone (like iOS Notes keyboard accessory!) */
+  #editor-container .editor-scroll-wrap {
+    order: 1;
+  }
+  #format-bar {
+    order: 2;
+    height: 48px;
+    padding: 4px 10px;
+    gap: 3px;
+    border-bottom: none;
+    border-top: 0.5px solid var(--ios-separator);
+    background: var(--ios-glass);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    -webkit-overflow-scrolling: touch;
+  }
+  #format-bar.collapsed {
+    height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-top-color: transparent;
+  }
+  .fmt-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+  }
+  .fmt-btn .lucide {
+    width: 18px;
+    height: 18px;
+  }
+  .fmt-sep {
+    height: 22px;
+    margin: 0 4px;
+  }
   #editor {
-    padding: 18px 18px 96px;
-    font-size: 15px;
+    padding: 20px 18px 80px;
+    font-size: 16px;
+    line-height: 1.62;
+  }
+  /* Full-width Find Bar on mobile with 16px input (no iOS zoom) */
+  #find-bar {
+    left: 10px;
+    right: 10px;
+    top: 8px;
+    padding: 6px 8px;
+  }
+  #find-bar input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    height: 34px;
+    font-size: 16px;
+  }
+  #find-bar .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+  #autocomplete-menu {
+    left: 10px !important;
+    right: 10px;
+    width: auto;
+    max-height: 44vh;
   }
 }
 
@@ -2370,7 +2606,24 @@ body.focus-mode #btn-focus {
 
 @media (max-width: 768px) {
   .preview-inner {
-    padding: 20px 18px 96px;
+    padding: 20px 18px 80px;
+  }
+  #preview h1 { font-size: 1.78em; }
+  #preview h2 { font-size: 1.36em; }
+  #preview li.task-item input[type="checkbox"] {
+    width: 21px;
+    height: 21px;
+    margin-top: 2px;
+  }
+  #preview li.task-item input[type="checkbox"]:checked::after {
+    left: 6.5px;
+    top: 2.5px;
+    width: 5.5px;
+    height: 10px;
+  }
+  #preview li.task-item {
+    gap: 11px;
+    margin-bottom: 9px;
   }
 }
 
@@ -3123,22 +3376,185 @@ body.focus-mode #btn-focus {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* Mobile Popover Backdrop & Sheet Grab Handle */
+.popover-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  z-index: 390;
+}
+.popover-backdrop.active {
+  display: block;
+}
+.sheet-handle {
+  display: none;
+  width: 38px;
+  height: 4.5px;
+  border-radius: var(--radius-pill);
+  background: var(--ios-text-quaternary);
+  margin: 6px auto 4px;
+  flex-shrink: 0;
+}
+
 @media (max-width: 900px) {
   #inspector {
     position: fixed;
     top: 0;
     right: 0;
     bottom: 0;
-    width: min(310px, 86vw);
+    width: min(328px, 88vw);
     margin-right: 0 !important;
-    transform: translateX(100%);
+    transform: translateX(104%);
     opacity: 1;
-    pointer-events: auto;
-    box-shadow: var(--ios-shadow-lg);
+    pointer-events: none;
+    visibility: hidden;
+    box-shadow: none;
     z-index: 65;
+    transition: transform var(--dur-panel) var(--ease-spring),
+                visibility 0s linear var(--dur-panel);
   }
   #inspector.open {
     transform: translateX(0);
+    pointer-events: auto;
+    visibility: visible;
+    box-shadow: var(--ios-shadow-lg);
+    transition: transform var(--dur-panel) var(--ease-spring),
+                visibility 0s linear 0s;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Transform Popover Menus into Native iOS 18 Bottom Action Sheets */
+  .popover-menu {
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    min-width: 100%;
+    max-height: 82dvh;
+    overflow-y: auto;
+    border-radius: 20px 20px 0 0;
+    padding: 4px 10px calc(env(safe-area-inset-bottom, 0px) + 16px);
+    transform-origin: bottom center;
+  }
+  .popover-menu.active {
+    animation: sheetUp var(--dur-panel) var(--ease-spring);
+  }
+  @keyframes sheetUp {
+    from { opacity: 0.6; transform: translateY(100%); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .sheet-handle {
+    display: block;
+  }
+  .popover-item {
+    min-height: 46px;
+    padding: 10px 14px;
+    font-size: 15.5px;
+    border-radius: 12px;
+  }
+  .popover-item .lucide {
+    width: 18px;
+    height: 18px;
+  }
+  .popover-label {
+    font-size: 12px;
+    padding: 8px 14px 4px;
+  }
+  .table-picker-grid {
+    justify-content: center;
+    grid-template-columns: repeat(8, 30px);
+    gap: 5px;
+    padding: 12px 8px;
+  }
+  .table-cell-pick {
+    width: 30px;
+    height: 30px;
+    border-radius: 5px;
+  }
+  .table-picker-label {
+    font-size: 14px;
+    padding-bottom: 10px;
+  }
+
+  /* Command Palette anchored high so soft keyboard never hides results */
+  #command-modal {
+    align-items: flex-start;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px 12px;
+  }
+  #command-modal .ios-modal {
+    margin-bottom: 0;
+    max-height: 68dvh;
+    border-radius: 16px;
+  }
+  #cmd-input {
+    font-size: 16px;
+  }
+  .cmd-item {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+  .cmd-footer {
+    display: none;
+  }
+
+  /* Template & Graph modals as crisp bottom sheets */
+  #template-modal,
+  #graph-modal {
+    align-items: flex-end;
+    padding: 0;
+  }
+  #template-modal .ios-modal,
+  #graph-modal .ios-modal {
+    border-radius: 20px 20px 0 0;
+    max-height: 88dvh;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  #graph-modal .ios-modal {
+    height: 82dvh;
+  }
+  .template-grid {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 12px;
+    gap: 8px;
+  }
+  .graph-legend {
+    font-size: 11px;
+    gap: 8px;
+    padding: 5px 10px;
+    left: 10px;
+    right: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* Prevent iOS auto-zoom in prompt & alert dialogs */
+  .modal-form-body input {
+    height: 42px;
+    font-size: 16px;
+  }
+  .ios-alert-actions button {
+    height: 48px;
+    font-size: 16.5px;
+  }
+  #toast-container {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    width: calc(100% - 28px);
+  }
+  .toast-pill {
+    max-width: 100%;
+    font-size: 13.5px;
+  }
+  .inspector-row {
+    min-height: 46px;
+    font-size: 14px;
+  }
+  .ios-select-inline {
+    font-size: 14px;
+    padding: 6px 10px;
   }
 }
 
@@ -3413,6 +3829,9 @@ body.focus-mode #btn-focus {
         <span class="status-item" id="stat-tasks" style="display: none;"></span>
         <span class="status-item" id="stat-words">0 words</span>
         <span class="status-item hide-mobile" id="stat-read">1 min read</span>
+        <button type="button" class="mobile-new-btn" id="btn-mobile-new" title="New Note" aria-label="New Note">
+          <i data-lucide="square-pen"></i>
+        </button>
       </div>
     </footer>
   </div>
@@ -3425,8 +3844,12 @@ body.focus-mode #btn-focus {
 <!-- Floating Autocomplete Menu (/ and [[) -->
 <div id="autocomplete-menu" role="listbox"></div>
 
+<!-- Popover Backdrop (Mobile Action Sheets) -->
+<div class="popover-backdrop" id="popover-backdrop"></div>
+
 <!-- Share & Export Popover Menu -->
 <div id="share-menu" class="popover-menu" role="menu">
+  <div class="sheet-handle" aria-hidden="true"></div>
   <div class="popover-label">Export Note</div>
   <button type="button" class="popover-item" data-export="md"><i data-lucide="file-down"></i><span>Markdown (.md)</span></button>
   <button type="button" class="popover-item" data-export="html"><i data-lucide="file-code"></i><span>Standalone HTML</span></button>
@@ -3449,6 +3872,7 @@ body.focus-mode #btn-focus {
 
 <!-- Interactive Table Size Picker Popover -->
 <div id="table-picker-popover" class="popover-menu">
+  <div class="sheet-handle" aria-hidden="true"></div>
   <div class="table-picker-grid" id="table-picker-grid"></div>
   <div class="table-picker-label" id="table-picker-label">3 × 3 Table</div>
 </div>
@@ -6618,8 +7042,9 @@ class NotesApp {
   toggleSidebar(force) {
     if (window.innerWidth <= 768) {
       const open = force !== undefined ? force : !this.el.sidebar.classList.contains('open');
+      if (open) this.el.inspector.classList.remove('open');
       this.el.sidebar.classList.toggle('open', open);
-      this.el.overlay.classList.toggle('active', open);
+      this.el.overlay.classList.toggle('active', open || this.el.inspector.classList.contains('open'));
     } else {
       updatePrefs({ sidebarOpen: force !== undefined ? force : !AppState.prefs.sidebarOpen });
     }
@@ -6628,7 +7053,9 @@ class NotesApp {
   toggleInspector(force) {
     if (window.innerWidth <= 900) {
       const open = force !== undefined ? force : !this.el.inspector.classList.contains('open');
+      if (open && window.innerWidth <= 768) this.el.sidebar.classList.remove('open');
       this.el.inspector.classList.toggle('open', open);
+      this.el.overlay.classList.toggle('active', open || this.el.sidebar.classList.contains('open'));
       if (open) this.renderInspector();
     } else {
       const next = force !== undefined ? force : !AppState.prefs.inspectorOpen;
@@ -6765,15 +7192,20 @@ class NotesApp {
   /* ---------- Popovers & Modals ---------- */
   openPopover(popoverEl, anchorEl) {
     this.closeAllPopovers();
-    const rect = anchorEl.getBoundingClientRect();
-    popoverEl.style.top = `${Math.min(rect.bottom + 6, window.innerHeight - 360)}px`;
-    const left = Math.min(rect.left, window.innerWidth - 240);
-    popoverEl.style.left = `${Math.max(10, left)}px`;
+    if (window.innerWidth <= 768) {
+      document.getElementById('popover-backdrop')?.classList.add('active');
+    } else {
+      const rect = anchorEl.getBoundingClientRect();
+      popoverEl.style.top = `${Math.min(rect.bottom + 6, window.innerHeight - 360)}px`;
+      const left = Math.min(rect.left, window.innerWidth - 240);
+      popoverEl.style.left = `${Math.max(10, left)}px`;
+    }
     popoverEl.classList.add('active');
   }
 
   closeAllPopovers() {
     document.querySelectorAll('.popover-menu.active').forEach(p => p.classList.remove('active'));
+    document.getElementById('popover-backdrop')?.classList.remove('active');
   }
 
   openModal(id) {
@@ -6902,7 +7334,15 @@ class NotesApp {
   bindEvents() {
     // Topbar
     document.getElementById('btn-sidebar').addEventListener('click', () => this.toggleSidebar());
-    this.el.overlay.addEventListener('click', () => this.toggleSidebar(false));
+    this.el.overlay.addEventListener('click', () => {
+      if (this.el.sidebar.classList.contains('open')) this.toggleSidebar(false);
+      if (this.el.inspector.classList.contains('open')) this.toggleInspector(false);
+    });
+    document.getElementById('popover-backdrop')?.addEventListener('click', () => this.closeAllPopovers());
+    document.getElementById('btn-mobile-new')?.addEventListener('click', () => this.createNote());
+    this.el.statWords.addEventListener('click', () => {
+      if (window.innerWidth <= 768) this.toggleInspector(true);
+    });
     document.getElementById('btn-inspector').addEventListener('click', () => this.toggleInspector());
     document.getElementById('btn-inspector-close').addEventListener('click', () => this.toggleInspector(false));
     document.getElementById('btn-focus').addEventListener('click', () => this.toggleFocusMode());
@@ -7028,7 +7468,11 @@ class NotesApp {
 
     // Status bar controls
     document.getElementById('btn-toggle-fmtbar').addEventListener('click', () => {
-      updatePrefs({ formatBarOpen: !AppState.prefs.formatBarOpen });
+      if (window.innerWidth <= 768 && AppState.prefs.viewMode === 'preview') {
+        updatePrefs({ viewMode: 'edit', formatBarOpen: true });
+      } else {
+        updatePrefs({ formatBarOpen: !AppState.prefs.formatBarOpen });
+      }
     });
     document.getElementById('doc-theme-select').addEventListener('change', e => {
       updatePrefs({ docTheme: e.target.value });
@@ -7295,9 +7739,57 @@ class NotesApp {
       }
     });
 
+    // Mobile visualViewport keyboard sync (keeps bottom format bar above soft keyboard)
+    if (window.visualViewport) {
+      const syncViewport = () => {
+        if (window.innerWidth <= 768) {
+          document.documentElement.style.setProperty('--vvh', `${Math.round(window.visualViewport.height)}px`);
+        } else {
+          document.documentElement.style.removeProperty('--vvh');
+        }
+      };
+      window.visualViewport.addEventListener('resize', syncViewport);
+      window.visualViewport.addEventListener('scroll', syncViewport);
+      syncViewport();
+    }
+
+    // Native iOS edge swipe gestures for sidebar & inspector
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let trackingSwipe = false;
+    document.addEventListener('touchstart', e => {
+      if (window.innerWidth > 900 || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      trackingSwipe =
+        (window.innerWidth <= 768 && touchStartX < 28 && !this.el.sidebar.classList.contains('open')) ||
+        this.el.sidebar.classList.contains('open') ||
+        this.el.inspector.classList.contains('open');
+    }, { passive: true });
+    document.addEventListener('touchend', e => {
+      if (!trackingSwipe) return;
+      trackingSwipe = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = Math.abs(t.clientY - touchStartY);
+      if (dy > 60 || Math.abs(dx) < 60) return;
+      if (dx > 60 && touchStartX < 28 && window.innerWidth <= 768 && !this.el.sidebar.classList.contains('open')) {
+        this.toggleSidebar(true);
+      } else if (dx < -60 && this.el.sidebar.classList.contains('open')) {
+        this.toggleSidebar(false);
+      } else if (dx > 60 && this.el.inspector.classList.contains('open')) {
+        this.toggleInspector(false);
+      }
+    }, { passive: true });
+
     window.addEventListener('resize', () => {
       if (window.innerWidth <= 768 && AppState.prefs.viewMode === 'split') {
         updatePrefs({ viewMode: 'edit' });
+      }
+      if (window.innerWidth > 768) {
+        document.documentElement.style.removeProperty('--vvh');
+        this.el.overlay.classList.remove('active');
       }
       this.applyPrefs(AppState.prefs);
     });

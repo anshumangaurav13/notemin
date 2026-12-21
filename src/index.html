@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Notes Pro">
 <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Notes Pro</title>
@@ -282,6 +286,9 @@
         <span class="status-item" id="stat-tasks" style="display: none;"></span>
         <span class="status-item" id="stat-words">0 words</span>
         <span class="status-item hide-mobile" id="stat-read">1 min read</span>
+        <button type="button" class="mobile-new-btn" id="btn-mobile-new" title="New Note" aria-label="New Note">
+          <i data-lucide="square-pen"></i>
+        </button>
       </div>
     </footer>
   </div>
@@ -294,8 +301,12 @@
 <!-- Floating Autocomplete Menu (/ and [[) -->
 <div id="autocomplete-menu" role="listbox"></div>
 
+<!-- Popover Backdrop (Mobile Action Sheets) -->
+<div class="popover-backdrop" id="popover-backdrop"></div>
+
 <!-- Share & Export Popover Menu -->
 <div id="share-menu" class="popover-menu" role="menu">
+  <div class="sheet-handle" aria-hidden="true"></div>
   <div class="popover-label">Export Note</div>
   <button type="button" class="popover-item" data-export="md"><i data-lucide="file-down"></i><span>Markdown (.md)</span></button>
   <button type="button" class="popover-item" data-export="html"><i data-lucide="file-code"></i><span>Standalone HTML</span></button>
@@ -318,6 +329,7 @@
 
 <!-- Interactive Table Size Picker Popover -->
 <div id="table-picker-popover" class="popover-menu">
+  <div class="sheet-handle" aria-hidden="true"></div>
   <div class="table-picker-grid" id="table-picker-grid"></div>
   <div class="table-picker-label" id="table-picker-label">3 × 3 Table</div>
 </div>

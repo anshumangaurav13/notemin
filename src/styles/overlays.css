@@ -746,22 +746,185 @@
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* Mobile Popover Backdrop & Sheet Grab Handle */
+.popover-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  z-index: 390;
+}
+.popover-backdrop.active {
+  display: block;
+}
+.sheet-handle {
+  display: none;
+  width: 38px;
+  height: 4.5px;
+  border-radius: var(--radius-pill);
+  background: var(--ios-text-quaternary);
+  margin: 6px auto 4px;
+  flex-shrink: 0;
+}
+
 @media (max-width: 900px) {
   #inspector {
     position: fixed;
     top: 0;
     right: 0;
     bottom: 0;
-    width: min(310px, 86vw);
+    width: min(328px, 88vw);
     margin-right: 0 !important;
-    transform: translateX(100%);
+    transform: translateX(104%);
     opacity: 1;
-    pointer-events: auto;
-    box-shadow: var(--ios-shadow-lg);
+    pointer-events: none;
+    visibility: hidden;
+    box-shadow: none;
     z-index: 65;
+    transition: transform var(--dur-panel) var(--ease-spring),
+                visibility 0s linear var(--dur-panel);
   }
   #inspector.open {
     transform: translateX(0);
+    pointer-events: auto;
+    visibility: visible;
+    box-shadow: var(--ios-shadow-lg);
+    transition: transform var(--dur-panel) var(--ease-spring),
+                visibility 0s linear 0s;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Transform Popover Menus into Native iOS 18 Bottom Action Sheets */
+  .popover-menu {
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    min-width: 100%;
+    max-height: 82dvh;
+    overflow-y: auto;
+    border-radius: 20px 20px 0 0;
+    padding: 4px 10px calc(env(safe-area-inset-bottom, 0px) + 16px);
+    transform-origin: bottom center;
+  }
+  .popover-menu.active {
+    animation: sheetUp var(--dur-panel) var(--ease-spring);
+  }
+  @keyframes sheetUp {
+    from { opacity: 0.6; transform: translateY(100%); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .sheet-handle {
+    display: block;
+  }
+  .popover-item {
+    min-height: 46px;
+    padding: 10px 14px;
+    font-size: 15.5px;
+    border-radius: 12px;
+  }
+  .popover-item .lucide {
+    width: 18px;
+    height: 18px;
+  }
+  .popover-label {
+    font-size: 12px;
+    padding: 8px 14px 4px;
+  }
+  .table-picker-grid {
+    justify-content: center;
+    grid-template-columns: repeat(8, 30px);
+    gap: 5px;
+    padding: 12px 8px;
+  }
+  .table-cell-pick {
+    width: 30px;
+    height: 30px;
+    border-radius: 5px;
+  }
+  .table-picker-label {
+    font-size: 14px;
+    padding-bottom: 10px;
+  }
+
+  /* Command Palette anchored high so soft keyboard never hides results */
+  #command-modal {
+    align-items: flex-start;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px 12px;
+  }
+  #command-modal .ios-modal {
+    margin-bottom: 0;
+    max-height: 68dvh;
+    border-radius: 16px;
+  }
+  #cmd-input {
+    font-size: 16px;
+  }
+  .cmd-item {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+  .cmd-footer {
+    display: none;
+  }
+
+  /* Template & Graph modals as crisp bottom sheets */
+  #template-modal,
+  #graph-modal {
+    align-items: flex-end;
+    padding: 0;
+  }
+  #template-modal .ios-modal,
+  #graph-modal .ios-modal {
+    border-radius: 20px 20px 0 0;
+    max-height: 88dvh;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  #graph-modal .ios-modal {
+    height: 82dvh;
+  }
+  .template-grid {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 12px;
+    gap: 8px;
+  }
+  .graph-legend {
+    font-size: 11px;
+    gap: 8px;
+    padding: 5px 10px;
+    left: 10px;
+    right: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* Prevent iOS auto-zoom in prompt & alert dialogs */
+  .modal-form-body input {
+    height: 42px;
+    font-size: 16px;
+  }
+  .ios-alert-actions button {
+    height: 48px;
+    font-size: 16.5px;
+  }
+  #toast-container {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    width: calc(100% - 28px);
+  }
+  .toast-pill {
+    max-width: 100%;
+    font-size: 13.5px;
+  }
+  .inspector-row {
+    min-height: 46px;
+    font-size: 14px;
+  }
+  .ios-select-inline {
+    font-size: 14px;
+    padding: 6px 10px;
   }
 }
 

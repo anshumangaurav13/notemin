@@ -986,22 +986,153 @@ body.focus-mode #btn-focus {
   }
 }
 
+.mobile-new-btn {
+  display: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--ios-tint);
+  color: var(--ios-tint-text);
+  padding: 0;
+  flex-shrink: 0;
+  box-shadow: var(--ios-shadow-sm);
+}
+.mobile-new-btn:hover:not(:disabled) {
+  background: var(--ios-tint-hover);
+}
+.mobile-new-btn .lucide {
+  width: 18px;
+  height: 18px;
+}
+
 @media (max-width: 768px) {
+  body {
+    height: var(--vvh, 100dvh);
+  }
   #sidebar {
     position: fixed;
     top: 0;
     left: 0;
     bottom: 0;
-    width: min(310px, 86vw);
+    width: min(328px, 88vw);
     margin-left: 0 !important;
-    transform: translateX(-100%);
+    transform: translateX(-104%);
     opacity: 1;
-    pointer-events: auto;
+    pointer-events: none;
+    visibility: hidden;
     box-shadow: none;
+    transition: transform var(--dur-panel) var(--ease-spring),
+                visibility 0s linear var(--dur-panel);
   }
   #sidebar.open {
     transform: translateX(0);
+    pointer-events: auto;
+    visibility: visible;
     box-shadow: var(--ios-shadow-lg);
+    transition: transform var(--dur-panel) var(--ease-spring),
+                visibility 0s linear 0s;
+  }
+
+  /* Prevent iOS Safari auto-zoom on focus */
+  .search-box input {
+    height: 38px;
+    font-size: 16px;
+  }
+  .filter-select {
+    font-size: 14px;
+    padding: 5px 4px;
+  }
+
+  /* Spacious touch rows on mobile sidebar */
+  .sidebar-header h1 {
+    font-size: 28px;
+  }
+  .btn-new-note {
+    height: 36px;
+    padding: 0 13px;
+    font-size: 14px;
+  }
+  .collection-tab {
+    height: 32px;
+    font-size: 13px;
+  }
+  .tag-filter-btn {
+    height: 28px;
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+  .note-card {
+    padding: 12px 13px;
+    padding-right: 76px;
+  }
+  .note-card-title {
+    font-size: 15px;
+  }
+  .note-card-snippet {
+    font-size: 13px;
+  }
+  /* Always expose pin/trash actions on touch screens (no hover!) */
+  .note-card-actions {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    gap: 2px;
+  }
+  .note-card.active .note-action-btn {
+    color: var(--ios-tint-text);
+    opacity: 0.85;
+  }
+  .note-action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .note-action-btn .lucide {
+    width: 15px;
+    height: 15px;
+  }
+  .accent-dot {
+    width: 24px;
+    height: 24px;
+  }
+  .ios-segment {
+    height: 34px;
+    font-size: 13px;
+  }
+
+  /* Native iOS-proportioned top navigation bar */
+  #topbar {
+    height: calc(54px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 10px 0;
+    gap: 6px;
+  }
+  #topbar .icon-btn,
+  #topbar .cmd-trigger {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 10px;
+  }
+  #topbar .lucide {
+    width: 20px;
+    height: 20px;
+  }
+  .mode-switch {
+    padding: 3px;
+    border-radius: 10px;
+  }
+  .mode-switch button {
+    height: 30px;
+    padding: 0 15px;
+    font-size: 13.5px;
+    border-radius: 7.5px;
   }
   .mode-switch button[data-mode="split"] {
     display: none;
@@ -1012,11 +1143,52 @@ body.focus-mode #btn-focus {
   .topbar-note-meta {
     display: none;
   }
+
+  /* Native iOS bottom toolbar replacing cramped desktop status strip */
+  #statusbar {
+    height: calc(52px + env(safe-area-inset-bottom, 0px));
+    padding: 0 12px env(safe-area-inset-bottom, 0px);
+    background: var(--ios-glass);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border-top: 0.5px solid var(--ios-separator);
+    font-size: 13px;
+  }
   #statusbar .hide-mobile {
     display: none;
   }
+  #btn-toggle-fmtbar {
+    height: 36px;
+    min-width: 40px;
+    padding: 0 10px;
+    border-radius: 9px;
+    font-size: 14px;
+  }
+  #statusbar #doc-theme-select {
+    max-width: 118px;
+    font-size: 13px;
+  }
+  #stat-words {
+    font-size: 12.5px;
+    color: var(--ios-text-secondary);
+    cursor: pointer;
+  }
+  .mobile-new-btn {
+    display: inline-flex;
+  }
   #resizer {
     display: none !important;
+  }
+}
+
+@media (hover: none) and (min-width: 769px) {
+  .note-card {
+    padding-right: 68px;
+  }
+  .note-card-actions {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
   }
 }
 

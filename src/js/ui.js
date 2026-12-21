@@ -868,8 +868,9 @@ export class NotesApp {
   toggleSidebar(force) {
     if (window.innerWidth <= 768) {
       const open = force !== undefined ? force : !this.el.sidebar.classList.contains('open');
+      if (open) this.el.inspector.classList.remove('open');
       this.el.sidebar.classList.toggle('open', open);
-      this.el.overlay.classList.toggle('active', open);
+      this.el.overlay.classList.toggle('active', open || this.el.inspector.classList.contains('open'));
     } else {
       updatePrefs({ sidebarOpen: force !== undefined ? force : !AppState.prefs.sidebarOpen });
     }
@@ -878,7 +879,9 @@ export class NotesApp {
   toggleInspector(force) {
     if (window.innerWidth <= 900) {
       const open = force !== undefined ? force : !this.el.inspector.classList.contains('open');
+      if (open && window.innerWidth <= 768) this.el.sidebar.classList.remove('open');
       this.el.inspector.classList.toggle('open', open);
+      this.el.overlay.classList.toggle('active', open || this.el.sidebar.classList.contains('open'));
       if (open) this.renderInspector();
     } else {
       const next = force !== undefined ? force : !AppState.prefs.inspectorOpen;
@@ -1015,15 +1018,20 @@ export class NotesApp {
   /* ---------- Popovers & Modals ---------- */
   openPopover(popoverEl, anchorEl) {
     this.closeAllPopovers();
-    const rect = anchorEl.getBoundingClientRect();
-    popoverEl.style.top = `${Math.min(rect.bottom + 6, window.innerHeight - 360)}px`;
-    const left = Math.min(rect.left, window.innerWidth - 240);
-    popoverEl.style.left = `${Math.max(10, left)}px`;
+    if (window.innerWidth <= 768) {
+      document.getElementById('popover-backdrop')?.classList.add('active');
+    } else {
+      const rect = anchorEl.getBoundingClientRect();
+      popoverEl.style.top = `${Math.min(rect.bottom + 6, window.innerHeight - 360)}px`;
+      const left = Math.min(rect.left, window.innerWidth - 240);
+      popoverEl.style.left = `${Math.max(10, left)}px`;
+    }
     popoverEl.classList.add('active');
   }
 
   closeAllPopovers() {
     document.querySelectorAll('.popover-menu.active').forEach(p => p.classList.remove('active'));
+    document.getElementById('popover-backdrop')?.classList.remove('active');
   }
 
   openModal(id) {
@@ -1152,7 +1160,15 @@ export class NotesApp {
   bindEvents() {
     // Topbar
     document.getElementById('btn-sidebar').addEventListener('click', () => this.toggleSidebar());
-    this.el.overlay.addEventListener('click', () => this.toggleSidebar(false));
+    this.el.overlay.addEventListener('click', () => {
+      if (this.el.sidebar.classList.contains('open')) this.toggleSidebar(false);
+      if (this.el.inspector.classList.contains('open')) this.toggleInspector(false);
+    });
+    document.getElementById('popover-backdrop')?.addEventListener('click', () => this.closeAllPopovers());
+    document.getElementById('btn-mobile-new')?.addEventListener('click', () => this.createNote());
+    this.el.statWords.addEventListener('click', () => {
+      if (window.innerWidth <= 768) this.toggleInspector(true);
+    });
     document.getElementById('btn-inspector').addEventListener('click', () => this.toggleInspector());
     document.getElementById('btn-inspector-close').addEventListener('click', () => this.toggleInspector(false));
     document.getElementById('btn-focus').addEventListener('click', () => this.toggleFocusMode());
@@ -1278,7 +1294,11 @@ export class NotesApp {
 
     // Status bar controls
     document.getElementById('btn-toggle-fmtbar').addEventListener('click', () => {
-      updatePrefs({ formatBarOpen: !AppState.prefs.formatBarOpen });
+      if (window.innerWidth <= 768 && AppState.prefs.viewMode === 'preview') {
+        updatePrefs({ viewMode: 'edit', formatBarOpen: true });
+      } else {
+        updatePrefs({ formatBarOpen: !AppState.prefs.formatBarOpen });
+      }
     });
     document.getElementById('doc-theme-select').addEventListener('change', e => {
       updatePrefs({ docTheme: e.target.value });
@@ -1545,9 +1565,57 @@ export class NotesApp {
       }
     });
 
+    // Mobile visualViewport keyboard sync (keeps bottom format bar above soft keyboard)
+    if (window.visualViewport) {
+      const syncViewport = () => {
+        if (window.innerWidth <= 768) {
+          document.documentElement.style.setProperty('--vvh', `${Math.round(window.visualViewport.height)}px`);
+        } else {
+          document.documentElement.style.removeProperty('--vvh');
+        }
+      };
+      window.visualViewport.addEventListener('resize', syncViewport);
+      window.visualViewport.addEventListener('scroll', syncViewport);
+      syncViewport();
+    }
+
+    // Native iOS edge swipe gestures for sidebar & inspector
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let trackingSwipe = false;
+    document.addEventListener('touchstart', e => {
+      if (window.innerWidth > 900 || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      trackingSwipe =
+        (window.innerWidth <= 768 && touchStartX < 28 && !this.el.sidebar.classList.contains('open')) ||
+        this.el.sidebar.classList.contains('open') ||
+        this.el.inspector.classList.contains('open');
+    }, { passive: true });
+    document.addEventListener('touchend', e => {
+      if (!trackingSwipe) return;
+      trackingSwipe = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = Math.abs(t.clientY - touchStartY);
+      if (dy > 60 || Math.abs(dx) < 60) return;
+      if (dx > 60 && touchStartX < 28 && window.innerWidth <= 768 && !this.el.sidebar.classList.contains('open')) {
+        this.toggleSidebar(true);
+      } else if (dx < -60 && this.el.sidebar.classList.contains('open')) {
+        this.toggleSidebar(false);
+      } else if (dx > 60 && this.el.inspector.classList.contains('open')) {
+        this.toggleInspector(false);
+      }
+    }, { passive: true });
+
     window.addEventListener('resize', () => {
       if (window.innerWidth <= 768 && AppState.prefs.viewMode === 'split') {
         updatePrefs({ viewMode: 'edit' });
+      }
+      if (window.innerWidth > 768) {
+        document.documentElement.style.removeProperty('--vvh');
+        this.el.overlay.classList.remove('active');
       }
       this.applyPrefs(AppState.prefs);
     });

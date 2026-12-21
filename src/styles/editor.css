@@ -313,8 +313,68 @@
 }
 
 @media (max-width: 768px) {
+  /* Move format bar into the thumb zone (like iOS Notes keyboard accessory!) */
+  #editor-container .editor-scroll-wrap {
+    order: 1;
+  }
+  #format-bar {
+    order: 2;
+    height: 48px;
+    padding: 4px 10px;
+    gap: 3px;
+    border-bottom: none;
+    border-top: 0.5px solid var(--ios-separator);
+    background: var(--ios-glass);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    -webkit-overflow-scrolling: touch;
+  }
+  #format-bar.collapsed {
+    height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-top-color: transparent;
+  }
+  .fmt-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+  }
+  .fmt-btn .lucide {
+    width: 18px;
+    height: 18px;
+  }
+  .fmt-sep {
+    height: 22px;
+    margin: 0 4px;
+  }
   #editor {
-    padding: 18px 18px 96px;
-    font-size: 15px;
+    padding: 20px 18px 80px;
+    font-size: 16px;
+    line-height: 1.62;
+  }
+  /* Full-width Find Bar on mobile with 16px input (no iOS zoom) */
+  #find-bar {
+    left: 10px;
+    right: 10px;
+    top: 8px;
+    padding: 6px 8px;
+  }
+  #find-bar input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    height: 34px;
+    font-size: 16px;
+  }
+  #find-bar .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+  #autocomplete-menu {
+    left: 10px !important;
+    right: 10px;
+    width: auto;
+    max-height: 44vh;
   }
 }
