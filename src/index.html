@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Notes Pro</title>
+
+<!-- Early theme hydration to prevent flash -->
+<script>
+(function () {
+  try {
+    var raw = localStorage.getItem('notes-pro-prefs-v3');
+    var prefs = raw ? JSON.parse(raw) : {};
+    var theme = prefs.theme || localStorage.getItem('notes-pro-theme') || 'auto';
+    var accent = prefs.accent || 'amber';
+    if (theme === 'light' || theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+    document.documentElement.setAttribute('data-accent', accent);
+  } catch (e) {}
+})();
+</script>
+
+<!-- External Core Libraries (graceful fallbacks included for offline use) -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked-footnote/dist/index.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked-katex-extension/lib/index.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dexie/dist/dexie.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+<!-- INLINE_STYLES -->
+</head>
+<body>
+
+<div id="app-shell">
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- Sidebar (Master Pane) -->
+  <aside id="sidebar" aria-label="Notes sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-header">
+        <div class="sidebar-title-wrap">
+          <h1>Notes</h1>
+          <span class="sidebar-count" id="sidebar-count">0</span>
+        </div>
+        <div class="sidebar-header-actions">
+          <button type="button" class="icon-btn subtle" id="btn-templates" title="New from Template">
+            <i data-lucide="layout-template"></i>
+          </button>
+          <button type="button" class="btn-new-note" id="btn-new-note" title="New Note (⌘N)">
+            <i data-lucide="square-pen"></i>
+            <span>New</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <i data-lucide="search" class="search-icon"></i>
+        <input type="search" id="search-input" placeholder="Search notes & tags" autocomplete="off" spellcheck="false">
+        <button type="button" class="search-clear" id="search-clear" aria-label="Clear search">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="collections-bar" role="tablist" aria-label="Collections">
+        <button type="button" class="collection-tab active" data-collection="all" role="tab">All</button>
+        <button type="button" class="collection-tab" data-collection="pinned" role="tab">Pinned</button>
+        <button type="button" class="collection-tab" data-collection="tasks" role="tab">Tasks</button>
+        <button type="button" class="collection-tab" data-collection="trash" role="tab">Trash</button>
+      </div>
+
+      <div class="sidebar-filters">
+        <select id="folder-filter" class="filter-select" aria-label="Filter by folder"></select>
+        <select id="sort-select" class="filter-select" aria-label="Sort notes">
+          <option value="updatedDesc">Recent</option>
+          <option value="updatedAsc">Oldest</option>
+          <option value="titleAsc">Title A–Z</option>
+          <option value="createdDesc">Created</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="tag-ribbon" id="tag-ribbon" aria-label="Filter by tag"></div>
+
+    <div class="trash-banner" id="trash-banner" style="display: none;">
+      <span>Recently Deleted</span>
+      <button type="button" id="btn-empty-trash">Empty</button>
+    </div>
+
+    <div id="note-list-wrap">
+      <div id="note-list-container"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-row">
+        <div class="accent-dots" aria-label="Accent color">
+          <button type="button" class="accent-dot" data-accent-btn="amber" title="Notes Gold"></button>
+          <button type="button" class="accent-dot" data-accent-btn="blue" title="iOS Blue"></button>
+          <button type="button" class="accent-dot" data-accent-btn="indigo" title="Indigo"></button>
+          <button type="button" class="accent-dot" data-accent-btn="teal" title="Teal"></button>
+          <button type="button" class="accent-dot" data-accent-btn="rose" title="Rose"></button>
+        </div>
+        <button type="button" class="icon-btn subtle" id="btn-import-vault" title="Import .md or .json backup">
+          <i data-lucide="folder-input"></i>
+        </button>
+      </div>
+
+      <div class="ios-segmented-control" role="group" aria-label="Appearance">
+        <button type="button" class="ios-segment" data-theme-btn="auto" title="System Auto">
+          <i data-lucide="monitor-smartphone"></i><span>Auto</span>
+        </button>
+        <button type="button" class="ios-segment" data-theme-btn="light" title="Light Mode">
+          <i data-lucide="sun"></i><span>Light</span>
+        </button>
+        <button type="button" class="ios-segment" data-theme-btn="dark" title="Dark Mode">
+          <i data-lucide="moon"></i><span>Dark</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Workspace (Detail Pane) -->
+  <div id="workspace">
+    <!-- Single-line Frosted Top Bar -->
+    <header id="topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn" id="btn-sidebar" title="Toggle Sidebar (⌘\)">
+          <i data-lucide="panel-left"></i>
+        </button>
+        <div class="topbar-note-meta">
+          <input type="text" id="topbar-title-input" class="topbar-title-input" aria-label="Note title" placeholder="Untitled Note">
+          <span class="save-indicator" id="save-indicator">
+            <span class="save-dot"></span>
+            <span id="save-text">Saved</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="mode-switch" role="tablist" aria-label="Editor view mode">
+          <button type="button" data-mode="edit" role="tab" title="Edit only (⌘1)">Edit</button>
+          <button type="button" data-mode="split" role="tab" title="Split view (⌘2)">Split</button>
+          <button type="button" data-mode="preview" role="tab" title="Preview only (⌘3)">Preview</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="cmd-trigger" id="btn-command" title="Command Palette (⌘K)">
+          <i data-lucide="search"></i>
+          <span class="cmd-label">Search</span>
+          <span class="kbd-hint">⌘K</span>
+        </button>
+        <button type="button" class="icon-btn subtle" id="btn-graph" title="Knowledge Graph (⌘G)">
+          <i data-lucide="network"></i>
+        </button>
+        <button type="button" class="icon-btn subtle" id="btn-focus" title="Focus Mode (⌘⇧F)">
+          <i data-lucide="maximize-2"></i>
+        </button>
+        <div class="topbar-divider"></div>
+        <button type="button" class="icon-btn" id="btn-share" title="Share & Export">
+          <i data-lucide="share"></i>
+        </button>
+        <button type="button" class="icon-btn subtle" id="btn-inspector" title="Inspector & Outline">
+          <i data-lucide="panel-right"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Stage + Optional Inspector -->
+    <div id="stage-row">
+      <main id="main-area" data-view="split">
+        <section id="editor-container" aria-label="Markdown editor">
+          <!-- Collapsible iPadOS Format Bar -->
+          <div id="format-bar" role="toolbar" aria-label="Formatting">
+            <div class="fmt-group">
+              <button type="button" class="fmt-btn" id="btn-undo" title="Undo (⌘Z)" disabled><i data-lucide="undo-2"></i></button>
+              <button type="button" class="fmt-btn" id="btn-redo" title="Redo (⌘⇧Z)" disabled><i data-lucide="redo-2"></i></button>
+            </div>
+            <div class="fmt-sep"></div>
+            <div class="fmt-group">
+              <button type="button" class="fmt-btn" data-fmt="h1" title="Heading 1"><i data-lucide="heading-1"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="h2" title="Heading 2"><i data-lucide="heading-2"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="h3" title="Heading 3"><i data-lucide="heading-3"></i></button>
+            </div>
+            <div class="fmt-sep"></div>
+            <div class="fmt-group">
+              <button type="button" class="fmt-btn" data-fmt="bold" title="Bold (⌘B)"><i data-lucide="bold"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="italic" title="Italic (⌘I)"><i data-lucide="italic"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="highlight" title="Highlight (⌘U)"><i data-lucide="highlighter"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="strike" title="Strikethrough"><i data-lucide="strikethrough"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="inlineCode" title="Inline Code (⌘E)"><i data-lucide="code"></i></button>
+            </div>
+            <div class="fmt-sep"></div>
+            <div class="fmt-group">
+              <button type="button" class="fmt-btn" data-fmt="bullet" title="Bullet List"><i data-lucide="list"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="number" title="Numbered List"><i data-lucide="list-ordered"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="task" title="Task List"><i data-lucide="list-todo"></i></button>
+            </div>
+            <div class="fmt-sep"></div>
+            <div class="fmt-group">
+              <button type="button" class="fmt-btn" data-fmt="quote" title="Quote"><i data-lucide="text-quote"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="callout" title="Callout Block"><i data-lucide="info"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="link" title="Link (⌘L)"><i data-lucide="link"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="wiki" title="Wiki-Link [[...]]"><i data-lucide="link-2"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="image" title="Embed Image"><i data-lucide="image"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="codeBlock" title="Code Block"><i data-lucide="square-code"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="math" title="Math Block (KaTeX)"><i data-lucide="sigma"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="mermaid" title="Mermaid Diagram"><i data-lucide="git-fork"></i></button>
+              <button type="button" class="fmt-btn" id="btn-table-picker" title="Insert Table"><i data-lucide="table"></i></button>
+              <button type="button" class="fmt-btn" data-fmt="hr" title="Divider"><i data-lucide="minus"></i></button>
+            </div>
+          </div>
+
+          <div class="editor-scroll-wrap">
+            <textarea id="editor" spellcheck="true" placeholder="Start writing... Type / for commands or [[ to link a note."></textarea>
+
+            <div class="drop-overlay" id="drop-overlay">
+              <i data-lucide="image-plus"></i>
+              <span>Drop image or Markdown file</span>
+            </div>
+
+            <!-- In-note Find Bar (⌘F) -->
+            <div id="find-bar" role="search" aria-label="Find in note">
+              <input type="text" id="find-input" placeholder="Find in note..." spellcheck="false">
+              <span class="find-count" id="find-count">0/0</span>
+              <button type="button" class="icon-btn subtle" id="find-prev" title="Previous"><i data-lucide="chevron-up"></i></button>
+              <button type="button" class="icon-btn subtle" id="find-next" title="Next"><i data-lucide="chevron-down"></i></button>
+              <button type="button" class="icon-btn subtle" id="find-close" title="Close"><i data-lucide="x"></i></button>
+            </div>
+          </div>
+        </section>
+
+        <div id="resizer" role="separator" aria-orientation="vertical" aria-label="Resize editor and preview"></div>
+
+        <section id="preview" aria-label="Rendered preview">
+          <div class="preview-inner" id="preview-inner"></div>
+        </section>
+      </main>
+
+      <!-- Right Inspector Drawer -->
+      <aside id="inspector" class="closed" aria-label="Document inspector">
+        <div class="inspector-header">
+          <div class="inspector-title-row">
+            <h2>Inspector</h2>
+            <button type="button" class="icon-btn subtle" id="btn-inspector-close" title="Close Inspector">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+        </div>
+        <div class="inspector-body" id="inspector-body">
+          <!-- Dynamically populated by ui.js -->
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Status Strip -->
+    <footer id="statusbar">
+      <div class="status-group">
+        <button type="button" class="status-btn active" id="btn-toggle-fmtbar" title="Toggle Format Bar (⌘/)">
+          <strong>Aa</strong>
+        </button>
+        <select id="doc-theme-select" class="filter-select" aria-label="Document theme" title="Document theme">
+          <option value="ios">iOS Default</option>
+          <option value="academic">Academic</option>
+          <option value="notion">Editorial</option>
+          <option value="typewriter">Typewriter</option>
+          <option value="sepia">Warm Paper</option>
+        </select>
+        <button type="button" class="status-btn hide-mobile active" id="btn-scroll-sync" title="Toggle Scroll Sync">
+          Sync
+        </button>
+      </div>
+      <div class="status-group">
+        <span class="status-item" id="stat-tasks" style="display: none;"></span>
+        <span class="status-item" id="stat-words">0 words</span>
+        <span class="status-item hide-mobile" id="stat-read">1 min read</span>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- Hidden File Inputs -->
+<input type="file" id="image-upload" accept="image/*" multiple style="display: none;">
+<input type="file" id="import-file-input" accept=".md,.markdown,.txt,.json" multiple style="display: none;">
+
+<!-- Floating Autocomplete Menu (/ and [[) -->
+<div id="autocomplete-menu" role="listbox"></div>
+
+<!-- Share & Export Popover Menu -->
+<div id="share-menu" class="popover-menu" role="menu">
+  <div class="popover-label">Export Note</div>
+  <button type="button" class="popover-item" data-export="md"><i data-lucide="file-down"></i><span>Markdown (.md)</span></button>
+  <button type="button" class="popover-item" data-export="html"><i data-lucide="file-code"></i><span>Standalone HTML</span></button>
+  <button type="button" class="popover-item" data-export="print"><i data-lucide="printer"></i><span>Print / Save PDF</span></button>
+  <div class="popover-sep"></div>
+  <div class="popover-label">Copy</div>
+  <button type="button" class="popover-item" data-copy="md"><i data-lucide="copy"></i><span>Copy Markdown</span></button>
+  <button type="button" class="popover-item" data-copy="html"><i data-lucide="code-2"></i><span>Copy HTML</span></button>
+  <button type="button" class="popover-item" data-copy="plain"><i data-lucide="align-left"></i><span>Copy Plain Text</span></button>
+  <div class="popover-sep"></div>
+  <div class="popover-label">Vault Backup</div>
+  <button type="button" class="popover-item" data-export="vault"><i data-lucide="archive"></i><span>Export Vault (.json)</span></button>
+  <button type="button" class="popover-item" data-export="import"><i data-lucide="upload"></i><span>Import .md or .json</span></button>
+  <div class="popover-sep"></div>
+  <button type="button" class="popover-item" data-action="snapshot"><i data-lucide="history"></i><span>Save Version Snapshot</span></button>
+  <button type="button" class="popover-item" data-action="pin"><i data-lucide="pin"></i><span id="share-pin-label">Pin Note</span></button>
+  <button type="button" class="popover-item" data-action="duplicate"><i data-lucide="copy-plus"></i><span>Duplicate Note</span></button>
+  <button type="button" class="popover-item danger" data-action="trash"><i data-lucide="trash-2"></i><span id="share-trash-label">Move to Trash</span></button>
+</div>
+
+<!-- Interactive Table Size Picker Popover -->
+<div id="table-picker-popover" class="popover-menu">
+  <div class="table-picker-grid" id="table-picker-grid"></div>
+  <div class="table-picker-label" id="table-picker-label">3 × 3 Table</div>
+</div>
+
+<!-- Spotlight Command Palette (⌘K) -->
+<div id="command-modal" class="ios-modal-overlay" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="ios-modal">
+    <div class="cmd-input-row">
+      <i data-lucide="search"></i>
+      <input type="text" id="cmd-input" placeholder="Search notes, headings, or type a command..." autocomplete="off" spellcheck="false">
+      <span class="kbd-hint">ESC</span>
+    </div>
+    <div id="cmd-results"></div>
+    <div class="cmd-footer">
+      <span>↑↓ Navigate · ↵ Run</span>
+      <span>Notes Pro Spotlight</span>
+    </div>
+  </div>
+</div>
+
+<!-- Template Picker Modal -->
+<div id="template-modal" class="ios-modal-overlay" role="dialog" aria-modal="true" aria-label="Choose a template">
+  <div class="ios-modal">
+    <div class="modal-header">
+      <h3>New from Template</h3>
+      <button type="button" class="icon-btn subtle" data-close-modal="template-modal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="template-grid" id="template-grid"></div>
+  </div>
+</div>
+
+<!-- Knowledge Graph Modal (⌘G) -->
+<div id="graph-modal" class="ios-modal-overlay" role="dialog" aria-modal="true" aria-label="Knowledge graph">
+  <div class="ios-modal">
+    <div class="modal-header">
+      <h3>Knowledge Graph</h3>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" class="status-btn active" id="btn-graph-tags">Tags</button>
+        <button type="button" class="icon-btn subtle" data-close-modal="graph-modal"><i data-lucide="x"></i></button>
+      </div>
+    </div>
+    <div class="graph-canvas-wrap">
+      <canvas id="graph-canvas"></canvas>
+      <div class="graph-legend">
+        <span><span class="graph-legend-dot" style="background:var(--ios-text);"></span>Note</span>
+        <span><span class="graph-legend-dot" style="background:var(--ios-tint);"></span>Active</span>
+        <span><span class="graph-legend-dot" style="border:1.5px solid var(--ios-tint); background:var(--ios-surface);"></span>Tag</span>
+        <span>Click node · Scroll zoom · Drag</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Custom iOS Confirm / Alert Modal -->
+<div id="alert-modal" class="ios-modal-overlay" role="alertdialog" aria-modal="true">
+  <div class="ios-modal ios-alert">
+    <h3 id="alert-title">Confirm</h3>
+    <p id="alert-message"></p>
+    <div class="ios-alert-actions">
+      <button type="button" id="alert-cancel">Cancel</button>
+      <button type="button" id="alert-confirm" class="danger">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom iOS Prompt Modal (e.g. New Folder) -->
+<div id="prompt-modal" class="ios-modal-overlay" role="dialog" aria-modal="true">
+  <div class="ios-modal" style="max-width: 340px;">
+    <div class="modal-header">
+      <h3 id="prompt-title">New Folder</h3>
+      <button type="button" class="icon-btn subtle" data-close-modal="prompt-modal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-form-body">
+      <label id="prompt-label" for="prompt-input">Folder name</label>
+      <input type="text" id="prompt-input" maxlength="32" autocomplete="off">
+    </div>
+    <div class="ios-alert-actions">
+      <button type="button" id="prompt-cancel">Cancel</button>
+      <button type="button" id="prompt-confirm" class="primary">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image Lightbox -->
+<div id="lightbox-modal" class="ios-modal-overlay" role="dialog" aria-modal="true" aria-label="Image preview">
+  <button type="button" class="lightbox-close" data-close-modal="lightbox-modal" aria-label="Close image">
+    <i data-lucide="x"></i>
+  </button>
+  <img id="lightbox-img" alt="Zoomed attachment">
+</div>
+
+<!-- Toast Notification Container -->
+<div id="toast-container" aria-live="polite"></div>
+
+<!-- INLINE_SCRIPTS -->
+</body>
+</html>
