@@ -709,8 +709,10 @@ button:disabled {
   flex-wrap: nowrap;
   gap: 5px;
   overflow-x: auto;
-  padding: 2px 14px 8px;
+  padding: 2px 22px 8px 14px;
   scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
 }
 
 .tag-ribbon::-webkit-scrollbar {
@@ -1467,7 +1469,8 @@ body.focus-mode #btn-focus {
   body {
     height: var(--vvh, 100dvh);
   }
-  #sidebar {
+  #sidebar,
+  #sidebar.closed {
     position: fixed;
     top: 0;
     left: 0;
@@ -1482,8 +1485,10 @@ body.focus-mode #btn-focus {
     transition: transform var(--dur-panel) var(--ease-spring),
                 visibility 0s linear var(--dur-panel);
   }
-  #sidebar.open {
+  #sidebar.open,
+  #sidebar.closed.open {
     transform: translateX(0);
+    opacity: 1;
     pointer-events: auto;
     visibility: visible;
     box-shadow: var(--ios-shadow-lg);
@@ -3400,7 +3405,8 @@ body.focus-mode #btn-focus {
 }
 
 @media (max-width: 900px) {
-  #inspector {
+  #inspector,
+  #inspector.closed {
     position: fixed;
     top: 0;
     right: 0;
@@ -3416,8 +3422,10 @@ body.focus-mode #btn-focus {
     transition: transform var(--dur-panel) var(--ease-spring),
                 visibility 0s linear var(--dur-panel);
   }
-  #inspector.open {
+  #inspector.open,
+  #inspector.closed.open {
     transform: translateX(0);
+    opacity: 1;
     pointer-events: auto;
     visibility: visible;
     box-shadow: var(--ios-shadow-lg);
@@ -3882,7 +3890,7 @@ body.focus-mode #btn-focus {
   <div class="ios-modal">
     <div class="cmd-input-row">
       <i data-lucide="search"></i>
-      <input type="text" id="cmd-input" placeholder="Search notes, headings, or type a command..." autocomplete="off" spellcheck="false">
+      <input type="text" id="cmd-input" placeholder="Search notes or commands..." autocomplete="off" spellcheck="false">
       <span class="kbd-hint">ESC</span>
     </div>
     <div id="cmd-results"></div>
@@ -6474,17 +6482,21 @@ class NotesApp {
       this.el.preview.style.width = `${100 - prefs.splitRatio}%`;
     }
 
-    // Sidebar / Inspector visibility
+    // Sidebar / Inspector visibility — strictly decouple desktop (.closed) from mobile (.open)
     if (window.innerWidth > 768) {
       this.el.sidebar.classList.toggle('closed', !prefs.sidebarOpen);
       this.el.sidebar.classList.remove('open');
       this.el.overlay.classList.remove('active');
+    } else {
+      this.el.sidebar.classList.remove('closed');
     }
     if (window.innerWidth > 900) {
       this.el.inspector.classList.toggle('closed', !prefs.inspectorOpen);
       this.el.inspector.classList.remove('open');
+    } else {
+      this.el.inspector.classList.remove('closed');
     }
-    document.getElementById('btn-inspector').classList.toggle('active', Boolean(prefs.inspectorOpen));
+    document.getElementById('btn-inspector').classList.toggle('active', Boolean(prefs.inspectorOpen) || this.el.inspector.classList.contains('open'));
 
     this.el.sortSelect.value = prefs.sortBy;
   }
@@ -7042,6 +7054,7 @@ class NotesApp {
   toggleSidebar(force) {
     if (window.innerWidth <= 768) {
       const open = force !== undefined ? force : !this.el.sidebar.classList.contains('open');
+      this.el.sidebar.classList.remove('closed');
       if (open) this.el.inspector.classList.remove('open');
       this.el.sidebar.classList.toggle('open', open);
       this.el.overlay.classList.toggle('active', open || this.el.inspector.classList.contains('open'));
@@ -7053,9 +7066,11 @@ class NotesApp {
   toggleInspector(force) {
     if (window.innerWidth <= 900) {
       const open = force !== undefined ? force : !this.el.inspector.classList.contains('open');
+      this.el.inspector.classList.remove('closed');
       if (open && window.innerWidth <= 768) this.el.sidebar.classList.remove('open');
       this.el.inspector.classList.toggle('open', open);
       this.el.overlay.classList.toggle('active', open || this.el.sidebar.classList.contains('open'));
+      document.getElementById('btn-inspector').classList.toggle('active', open);
       if (open) this.renderInspector();
     } else {
       const next = force !== undefined ? force : !AppState.prefs.inspectorOpen;

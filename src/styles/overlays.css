@@ -770,7 +770,8 @@
 }
 
 @media (max-width: 900px) {
-  #inspector {
+  #inspector,
+  #inspector.closed {
     position: fixed;
     top: 0;
     right: 0;
@@ -786,8 +787,10 @@
     transition: transform var(--dur-panel) var(--ease-spring),
                 visibility 0s linear var(--dur-panel);
   }
-  #inspector.open {
+  #inspector.open,
+  #inspector.closed.open {
     transform: translateX(0);
+    opacity: 1;
     pointer-events: auto;
     visibility: visible;
     box-shadow: var(--ios-shadow-lg);

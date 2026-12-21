@@ -251,8 +251,10 @@
   flex-wrap: nowrap;
   gap: 5px;
   overflow-x: auto;
-  padding: 2px 14px 8px;
+  padding: 2px 22px 8px 14px;
   scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
 }
 
 .tag-ribbon::-webkit-scrollbar {
@@ -1009,7 +1011,8 @@ body.focus-mode #btn-focus {
   body {
     height: var(--vvh, 100dvh);
   }
-  #sidebar {
+  #sidebar,
+  #sidebar.closed {
     position: fixed;
     top: 0;
     left: 0;
@@ -1024,8 +1027,10 @@ body.focus-mode #btn-focus {
     transition: transform var(--dur-panel) var(--ease-spring),
                 visibility 0s linear var(--dur-panel);
   }
-  #sidebar.open {
+  #sidebar.open,
+  #sidebar.closed.open {
     transform: translateX(0);
+    opacity: 1;
     pointer-events: auto;
     visibility: visible;
     box-shadow: var(--ios-shadow-lg);

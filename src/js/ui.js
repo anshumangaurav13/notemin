@@ -300,17 +300,21 @@ export class NotesApp {
       this.el.preview.style.width = `${100 - prefs.splitRatio}%`;
     }
 
-    // Sidebar / Inspector visibility
+    // Sidebar / Inspector visibility — strictly decouple desktop (.closed) from mobile (.open)
     if (window.innerWidth > 768) {
       this.el.sidebar.classList.toggle('closed', !prefs.sidebarOpen);
       this.el.sidebar.classList.remove('open');
       this.el.overlay.classList.remove('active');
+    } else {
+      this.el.sidebar.classList.remove('closed');
     }
     if (window.innerWidth > 900) {
       this.el.inspector.classList.toggle('closed', !prefs.inspectorOpen);
       this.el.inspector.classList.remove('open');
+    } else {
+      this.el.inspector.classList.remove('closed');
     }
-    document.getElementById('btn-inspector').classList.toggle('active', Boolean(prefs.inspectorOpen));
+    document.getElementById('btn-inspector').classList.toggle('active', Boolean(prefs.inspectorOpen) || this.el.inspector.classList.contains('open'));
 
     this.el.sortSelect.value = prefs.sortBy;
   }
@@ -868,6 +872,7 @@ export class NotesApp {
   toggleSidebar(force) {
     if (window.innerWidth <= 768) {
       const open = force !== undefined ? force : !this.el.sidebar.classList.contains('open');
+      this.el.sidebar.classList.remove('closed');
       if (open) this.el.inspector.classList.remove('open');
       this.el.sidebar.classList.toggle('open', open);
       this.el.overlay.classList.toggle('active', open || this.el.inspector.classList.contains('open'));
@@ -879,9 +884,11 @@ export class NotesApp {
   toggleInspector(force) {
     if (window.innerWidth <= 900) {
       const open = force !== undefined ? force : !this.el.inspector.classList.contains('open');
+      this.el.inspector.classList.remove('closed');
       if (open && window.innerWidth <= 768) this.el.sidebar.classList.remove('open');
       this.el.inspector.classList.toggle('open', open);
       this.el.overlay.classList.toggle('active', open || this.el.sidebar.classList.contains('open'));
+      document.getElementById('btn-inspector').classList.toggle('active', open);
       if (open) this.renderInspector();
     } else {
       const next = force !== undefined ? force : !AppState.prefs.inspectorOpen;
