@@ -978,7 +978,7 @@ export class NotesApp {
 
     actions
       .filter(a => !q || a.title.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q))
-      .slice(0, q ? 8 : 7)
+      .slice(0, q ? 10 : 8)
       .forEach(a => items.push({ group: 'Commands', ...a }));
 
     if (q && !matchingNotes.some(n => (n.title || '').toLowerCase() === q)) {
