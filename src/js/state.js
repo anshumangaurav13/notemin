@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notes Pro — Explicit Application State & Event Bus
+   notemin — Explicit Application State & Event Bus
    ========================================================================== */
 
 const DEFAULT_PREFS = Object.freeze({

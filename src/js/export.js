@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notes Pro — Portable Export, Copy & Vault Backup/Restore
+   notemin — Portable Export, Copy & Vault Backup/Restore
    ========================================================================== */
 
 import { AppState } from './state.js';
@@ -113,7 +113,7 @@ export async function exportVaultJson() {
     db.folders.toArray()
   ]);
   const payload = {
-    app: 'Notes Pro',
+    app: 'notemin',
     version: 3,
     exportedAt: new Date().toISOString(),
     notes,
@@ -121,7 +121,7 @@ export async function exportVaultJson() {
     folders
   };
   const dateTag = new Date().toISOString().slice(0, 10);
-  triggerDownload(JSON.stringify(payload, null, 2), `notes-pro-vault-${dateTag}.json`, 'application/json');
+  triggerDownload(JSON.stringify(payload, null, 2), `notemin-vault-${dateTag}.json`, 'application/json');
 }
 
 export async function importVaultJson(file) {

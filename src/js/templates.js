@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notes Pro — Note Templates & Starter Welcome Vault
+   notemin — Note Templates & Starter Welcome Vault
    ========================================================================== */
 
 import { formatTodayISO } from './utils.js';
@@ -128,7 +128,7 @@ $$
 - Open limitation to revisit later
 
 ## Follow-Up Reading
-- [[Welcome to Notes Pro]]
+- [[Welcome to notemin]]
 
 [^1]: Add primary paper or dataset citation here.
 `
@@ -161,11 +161,11 @@ $$
 
 export const STARTER_NOTES = [
   {
-    title: 'Welcome to Notes Pro',
+    title: 'Welcome to notemin',
     folder: 'General',
     pinned: 1,
     titleLocked: true,
-    content: `# Welcome to Notes Pro
+    content: `# Welcome to notemin
 
 A fast, offline-first Markdown workspace designed with authentic iOS clarity. Everything stays locally in your browser via IndexedDB. #guide #welcome
 
@@ -181,7 +181,7 @@ A fast, offline-first Markdown workspace designed with authentic iOS clarity. Ev
 - **Highlights & Callouts:** Wrap text in \`==double equals==\` for ==instant emphasis==.
 
 ## Quick Checklist
-- [x] Open Notes Pro
+- [x] Open notemin
 - [ ] Click this checkbox in Preview mode
 - [ ] Try \`⌘K\` to jump between notes
 - [ ] Open the Inspector drawer on the right for Outline & Version History
@@ -224,7 +224,7 @@ Footnotes work smoothly too.[^1]
     titleLocked: true,
     content: `# Keyboard Shortcuts
 
-Quick reference to keep your hands on the keyboard. Linked from [[Welcome to Notes Pro]]. #guide #productivity
+Quick reference to keep your hands on the keyboard. Linked from [[Welcome to notemin]]. #guide #productivity
 
 | Shortcut | Action |
 | :--- | :--- |
@@ -254,7 +254,7 @@ Quick reference to keep your hands on the keyboard. Linked from [[Welcome to Not
 
 Reference playground for KaTeX formulas and Mermaid diagrams. #research #math #guide
 
-Back to [[Welcome to Notes Pro]].
+Back to [[Welcome to notemin]].
 
 ## Euler's Identity
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notes Pro — Lightweight Offline Syntax Highlighter
+   notemin — Lightweight Offline Syntax Highlighter
    Zero CDN dependencies; single-pass tokenizer avoiding nested replacements.
    ========================================================================== */
 

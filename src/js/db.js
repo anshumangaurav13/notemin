@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notes Pro — Dexie IndexedDB v3 Persistence & Migration
+   notemin — Dexie IndexedDB v3 Persistence & Migration
    Backward-compatible with existing NotesProDB v1/v2 notes & images.
    ========================================================================== */
 

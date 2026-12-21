@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Compile modular Notes Pro sources (HTML + CSS + ES modules) into a single
+Compile modular notemin sources (HTML + CSS + ES modules) into a single
 self-contained, file://-compatible HTML file and verify JS syntax with Node.
 """
 

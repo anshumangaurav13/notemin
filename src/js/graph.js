@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notes Pro — Interactive Force-Directed Knowledge Graph (Canvas 2D)
+   notemin — Interactive Force-Directed Knowledge Graph (Canvas 2D)
    Visualizes Notes, [[Wiki-Links]], and #Tags with drag, zoom, pan & hover.
    ========================================================================== */
 

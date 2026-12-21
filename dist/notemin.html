@@ -6,10 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Notes Pro">
+<meta name="apple-mobile-web-app-title" content="notemin">
 <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<title>Notes Pro</title>
+<title>notemin</title>
 
 <!-- Early theme hydration to prevent flash -->
 <script>
@@ -43,7 +43,7 @@
 <style>
 /* === tokens.css === */
 /* ==========================================================================
-   Notes Pro — iOS 18 Design Tokens & Theme Architecture
+   notemin — iOS 18 Design Tokens & Theme Architecture
    ========================================================================== */
 
 :root {
@@ -457,7 +457,7 @@ button:disabled {
 
 /* === layout.css === */
 /* ==========================================================================
-   Notes Pro — iPadOS / iOS 18 Shell Layout, Sidebar & Navigation Bar
+   notemin — iPadOS / iOS 18 Shell Layout, Sidebar & Navigation Bar
    ========================================================================== */
 
 #app-shell {
@@ -1691,7 +1691,7 @@ body.focus-mode #btn-focus {
 
 /* === editor.css === */
 /* ==========================================================================
-   Notes Pro — Editor Canvas, Floating Format Bar & Autocomplete Popovers
+   notemin — Editor Canvas, Floating Format Bar & Autocomplete Popovers
    ========================================================================== */
 
 #editor-container {
@@ -2073,7 +2073,7 @@ body.focus-mode #btn-focus {
 
 /* === preview.css === */
 /* ==========================================================================
-   Notes Pro — Rendered Preview & Multi-Theme Document Typography
+   notemin — Rendered Preview & Multi-Theme Document Typography
    ========================================================================== */
 
 #preview {
@@ -2634,7 +2634,7 @@ body.focus-mode #btn-focus {
 
 /* === overlays.css === */
 /* ==========================================================================
-   Notes Pro — Inspector Drawer, Command Palette, Graph, Popovers & Modals
+   notemin — Inspector Drawer, Command Palette, Graph, Popovers & Modals
    ========================================================================== */
 
 /* ---------- Right Inspector Drawer ---------- */
@@ -3896,7 +3896,7 @@ body.focus-mode #btn-focus {
     <div id="cmd-results"></div>
     <div class="cmd-footer">
       <span>↑↓ Navigate · ↵ Run</span>
-      <span>Notes Pro Spotlight</span>
+      <span>notemin Spotlight</span>
     </div>
   </div>
 </div>
@@ -3981,7 +3981,7 @@ body.focus-mode #btn-focus {
 
 // === state.js ===
 /* ==========================================================================
-   Notes Pro — Explicit Application State & Event Bus
+   notemin — Explicit Application State & Event Bus
    ========================================================================== */
 
 const DEFAULT_PREFS = Object.freeze({
@@ -4059,7 +4059,7 @@ function setSaveStatus(status) {
 
 // === utils.js ===
 /* ==========================================================================
-   Notes Pro — Pure Utilities (Escaping, Parsing, Formatting, Compression)
+   notemin — Pure Utilities (Escaping, Parsing, Formatting, Compression)
    ========================================================================== */
 
 const HTML_ESCAPE_MAP = {
@@ -4294,7 +4294,7 @@ function debounce(fn, ms) {
 
 // === db.js ===
 /* ==========================================================================
-   Notes Pro — Dexie IndexedDB v3 Persistence & Migration
+   notemin — Dexie IndexedDB v3 Persistence & Migration
    Backward-compatible with existing NotesProDB v1/v2 notes & images.
    ========================================================================== */
 const db = new Dexie('NotesProDB');
@@ -4430,7 +4430,7 @@ async function getSnapshotsForNote(noteId) {
 
 // === highlighter.js ===
 /* ==========================================================================
-   Notes Pro — Lightweight Offline Syntax Highlighter
+   notemin — Lightweight Offline Syntax Highlighter
    Zero CDN dependencies; single-pass tokenizer avoiding nested replacements.
    ========================================================================== */
 
@@ -4573,7 +4573,7 @@ function highlightCode(code, lang) {
 
 // === markdown.js ===
 /* ==========================================================================
-   Notes Pro — Extended Markdown Renderer
+   notemin — Extended Markdown Renderer
    Supports GFM, Footnotes, KaTeX, Mermaid, Callouts, ==Mark==, [[WikiLinks]],
    Inline #Tags, Interactive Task Lists, Syntax Highlighting & Local Images.
    ========================================================================== */
@@ -4825,7 +4825,7 @@ async function hydrateMermaidDiagrams(container) {
 
 // === templates.js ===
 /* ==========================================================================
-   Notes Pro — Note Templates & Starter Welcome Vault
+   notemin — Note Templates & Starter Welcome Vault
    ========================================================================== */
 const NOTE_TEMPLATES = [
   {
@@ -4951,7 +4951,7 @@ $$
 - Open limitation to revisit later
 
 ## Follow-Up Reading
-- [[Welcome to Notes Pro]]
+- [[Welcome to notemin]]
 
 [^1]: Add primary paper or dataset citation here.
 `
@@ -4983,11 +4983,11 @@ $$
 ];
 const STARTER_NOTES = [
   {
-    title: 'Welcome to Notes Pro',
+    title: 'Welcome to notemin',
     folder: 'General',
     pinned: 1,
     titleLocked: true,
-    content: `# Welcome to Notes Pro
+    content: `# Welcome to notemin
 
 A fast, offline-first Markdown workspace designed with authentic iOS clarity. Everything stays locally in your browser via IndexedDB. #guide #welcome
 
@@ -5003,7 +5003,7 @@ A fast, offline-first Markdown workspace designed with authentic iOS clarity. Ev
 - **Highlights & Callouts:** Wrap text in \`==double equals==\` for ==instant emphasis==.
 
 ## Quick Checklist
-- [x] Open Notes Pro
+- [x] Open notemin
 - [ ] Click this checkbox in Preview mode
 - [ ] Try \`⌘K\` to jump between notes
 - [ ] Open the Inspector drawer on the right for Outline & Version History
@@ -5046,7 +5046,7 @@ Footnotes work smoothly too.[^1]
     titleLocked: true,
     content: `# Keyboard Shortcuts
 
-Quick reference to keep your hands on the keyboard. Linked from [[Welcome to Notes Pro]]. #guide #productivity
+Quick reference to keep your hands on the keyboard. Linked from [[Welcome to notemin]]. #guide #productivity
 
 | Shortcut | Action |
 | :--- | :--- |
@@ -5076,7 +5076,7 @@ Quick reference to keep your hands on the keyboard. Linked from [[Welcome to Not
 
 Reference playground for KaTeX formulas and Mermaid diagrams. #research #math #guide
 
-Back to [[Welcome to Notes Pro]].
+Back to [[Welcome to notemin]].
 
 ## Euler's Identity
 
@@ -5113,7 +5113,7 @@ sequenceDiagram
 
 // === editor.js ===
 /* ==========================================================================
-   Notes Pro — Smart Markdown Editor Engine
+   notemin — Smart Markdown Editor Engine
    Undo/Redo, Auto-lists, Auto-pairs, Slash Commands (/), Wiki-Links ([[),
    Image Compression/Drop/Paste, Find Bar, Typewriter Mode & Scroll Sync.
    ========================================================================== */
@@ -5707,7 +5707,7 @@ function escapeSimple(s) {
 
 // === graph.js ===
 /* ==========================================================================
-   Notes Pro — Interactive Force-Directed Knowledge Graph (Canvas 2D)
+   notemin — Interactive Force-Directed Knowledge Graph (Canvas 2D)
    Visualizes Notes, [[Wiki-Links]], and #Tags with drag, zoom, pan & hover.
    ========================================================================== */
 class KnowledgeGraph {
@@ -6053,7 +6053,7 @@ class KnowledgeGraph {
 
 // === export.js ===
 /* ==========================================================================
-   Notes Pro — Portable Export, Copy & Vault Backup/Restore
+   notemin — Portable Export, Copy & Vault Backup/Restore
    ========================================================================== */
 
 
@@ -6161,7 +6161,7 @@ async function exportVaultJson() {
     db.folders.toArray()
   ]);
   const payload = {
-    app: 'Notes Pro',
+    app: 'notemin',
     version: 3,
     exportedAt: new Date().toISOString(),
     notes,
@@ -6169,7 +6169,7 @@ async function exportVaultJson() {
     folders
   };
   const dateTag = new Date().toISOString().slice(0, 10);
-  triggerDownload(JSON.stringify(payload, null, 2), `notes-pro-vault-${dateTag}.json`, 'application/json');
+  triggerDownload(JSON.stringify(payload, null, 2), `notemin-vault-${dateTag}.json`, 'application/json');
 }
 async function importVaultJson(file) {
   const text = await file.text();
@@ -6214,7 +6214,7 @@ async function importVaultJson(file) {
 
 // === ui.js ===
 /* ==========================================================================
-   Notes Pro — UI Controller (Sidebar, Inspector, Overlays, Palette & Bindings)
+   notemin — UI Controller (Sidebar, Inspector, Overlays, Palette & Bindings)
    ========================================================================== */
 
 
@@ -7813,7 +7813,7 @@ class NotesApp {
 
 // === main.js ===
 /* ==========================================================================
-   Notes Pro — Bootstrap Entry Point
+   notemin — Bootstrap Entry Point
    ========================================================================== */
 
 const app = new NotesApp();

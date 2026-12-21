@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notes Pro — Pure Utilities (Escaping, Parsing, Formatting, Compression)
+   notemin — Pure Utilities (Escaping, Parsing, Formatting, Compression)
    ========================================================================== */
 
 const HTML_ESCAPE_MAP = {

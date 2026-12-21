@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notes Pro — Extended Markdown Renderer
+   notemin — Extended Markdown Renderer
    Supports GFM, Footnotes, KaTeX, Mermaid, Callouts, ==Mark==, [[WikiLinks]],
    Inline #Tags, Interactive Task Lists, Syntax Highlighting & Local Images.
    ========================================================================== */

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notes Pro — Smart Markdown Editor Engine
+   notemin — Smart Markdown Editor Engine
    Undo/Redo, Auto-lists, Auto-pairs, Slash Commands (/), Wiki-Links ([[),
    Image Compression/Drop/Paste, Find Bar, Typewriter Mode & Scroll Sync.
    ========================================================================== */

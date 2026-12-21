@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notes Pro — UI Controller (Sidebar, Inspector, Overlays, Palette & Bindings)
+   notemin — UI Controller (Sidebar, Inspector, Overlays, Palette & Bindings)
    ========================================================================== */
 
 import { AppState, on, updatePrefs, setSaveStatus } from './state.js';
