@@ -679,22 +679,26 @@ button:disabled {
 }
 
 .filter-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
   appearance: none;
-  background: transparent;
+  background-color: transparent;
   color: var(--ios-text-secondary);
   border: none;
-  padding: 3px 16px 3px 4px;
+  padding: 3px 20px 3px 6px;
   border-radius: var(--radius-xs);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
   outline: none;
-  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
-                    linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position: calc(100% - 8px) 52%, calc(100% - 4px) 52%;
-  background-size: 4px 4px, 4px 4px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 4px center;
+  background-size: 12px 12px;
   background-repeat: no-repeat;
-  max-width: 140px;
+  max-width: 148px;
+}
+.filter-select::-ms-expand {
+  display: none;
 }
 
 .filter-select:hover {
@@ -915,6 +919,13 @@ button:disabled {
 }
 
 /* Hover Quick Actions on Note Cards */
+.note-card:hover .note-card-row,
+.note-card:focus-within .note-card-row,
+.note-card:hover .note-card-snippet,
+.note-card:focus-within .note-card-snippet {
+  padding-right: 56px;
+}
+
 .note-card-actions {
   position: absolute;
   top: 7px;
@@ -1446,10 +1457,11 @@ body.focus-mode #btn-focus {
     transform: translateX(-100%);
     opacity: 1;
     pointer-events: auto;
-    box-shadow: var(--ios-shadow-lg);
+    box-shadow: none;
   }
   #sidebar.open {
     transform: translateX(0);
+    box-shadow: var(--ios-shadow-lg);
   }
   .mode-switch button[data-mode="split"] {
     display: none;
@@ -1521,8 +1533,8 @@ body.focus-mode #btn-focus {
 #format-bar {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 6px 12px;
+  gap: 1px;
+  padding: 5px 8px;
   height: var(--formatbar-height);
   border-bottom: 0.5px solid var(--ios-separator);
   background: var(--ios-surface-subtle);
@@ -1558,17 +1570,17 @@ body.focus-mode #btn-focus {
 
 .fmt-sep {
   width: 0.5px;
-  height: 18px;
+  height: 16px;
   background: var(--ios-separator);
-  margin: 0 6px;
+  margin: 0 3px;
   flex-shrink: 0;
 }
 
 .fmt-btn {
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   padding: 0;
-  border-radius: 7px;
+  border-radius: 6px;
   color: var(--ios-text-secondary);
   flex-shrink: 0;
 }
@@ -1584,8 +1596,8 @@ body.focus-mode #btn-focus {
 }
 
 .fmt-btn .lucide {
-  width: 16px;
-  height: 16px;
+  width: 14.5px;
+  height: 14.5px;
   stroke-width: 1.95;
 }
 
@@ -2047,8 +2059,9 @@ body.focus-mode #btn-focus {
 /* Wiki-Links */
 .wiki-link {
   display: inline;
-  padding: 1px 6px;
-  border-radius: 6px;
+  padding: 1px 5px;
+  margin: 0 1px;
+  border-radius: 5px;
   background: var(--ios-tint-soft);
   color: var(--doc-tint) !important;
   font-weight: 500;
@@ -3467,7 +3480,7 @@ body.focus-mode #btn-focus {
   <div class="ios-modal">
     <div class="modal-header">
       <h3>New from Template</h3>
-      <button type="button" class="icon-btn subtle" data-close-modal="template-modal"><i data-lucide="x"></i></button>
+      <button type="button" class="icon-btn subtle" data-close-modal="template-modal" aria-label="Close templates"><i data-lucide="x"></i></button>
     </div>
     <div class="template-grid" id="template-grid"></div>
   </div>
@@ -3480,7 +3493,7 @@ body.focus-mode #btn-focus {
       <h3>Knowledge Graph</h3>
       <div style="display:flex; align-items:center; gap:8px;">
         <button type="button" class="status-btn active" id="btn-graph-tags">Tags</button>
-        <button type="button" class="icon-btn subtle" data-close-modal="graph-modal"><i data-lucide="x"></i></button>
+        <button type="button" class="icon-btn subtle" data-close-modal="graph-modal" aria-label="Close knowledge graph"><i data-lucide="x"></i></button>
       </div>
     </div>
     <div class="graph-canvas-wrap">
@@ -3512,7 +3525,7 @@ body.focus-mode #btn-focus {
   <div class="ios-modal" style="max-width: 340px;">
     <div class="modal-header">
       <h3 id="prompt-title">New Folder</h3>
-      <button type="button" class="icon-btn subtle" data-close-modal="prompt-modal"><i data-lucide="x"></i></button>
+      <button type="button" class="icon-btn subtle" data-close-modal="prompt-modal" aria-label="Close dialog"><i data-lucide="x"></i></button>
     </div>
     <div class="modal-form-body">
       <label id="prompt-label" for="prompt-input">Folder name</label>
@@ -4371,12 +4384,14 @@ async function hydrateMermaidDiagrams(container) {
   }
 
   for (const block of blocks) {
-    const code = decodeURIComponent(block.dataset.mermaid || '');
+    const code = decodeURIComponent(block.dataset.mermaid || '').trim();
     const id = `mmd-${++mermaidSeq}`;
     try {
       const { svg } = await window.mermaid.render(id, code);
       block.innerHTML = svg;
-    } catch {
+      block.dataset.mermaidRendered = 'true';
+    } catch (err) {
+      console.warn('Mermaid render error:', err?.message || err);
       block.innerHTML = `<pre class="mermaid-fallback">${escapeHtml(code)}</pre>`;
     }
   }
@@ -4653,10 +4668,15 @@ $$
 
 \`\`\`mermaid
 sequenceDiagram
-  User->>Editor: Types Markdown
-  Editor->>Parser: Renders GFM + KaTeX
-  Parser->>Preview: Updates live pane
-  Editor->>IndexedDB: Auto-saves note
+  actor U as User
+  participant E as Editor
+  participant P as Parser
+  participant V as Preview
+  participant D as IndexedDB
+  U->>E: Type Markdown
+  E->>P: Parse GFM and KaTeX
+  P->>V: Render live pane
+  E->>D: Auto-save note
 \`\`\`
 
 > [!IMPORTANT]
@@ -5941,6 +5961,7 @@ class NotesApp {
 
   async init() {
     this.applyPrefs(AppState.prefs);
+    if (window.lucide) lucide.createIcons();
 
     // Handle mobile initial view mode nicely
     if (window.innerWidth <= 768 && AppState.prefs.viewMode === 'split') {
@@ -5985,8 +6006,13 @@ class NotesApp {
 
   applyPrefs(prefs) {
     // Theme
+    const prevThemeAttr = document.documentElement.getAttribute('data-theme');
     if (prefs.theme === 'auto') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', prefs.theme);
+    const nextThemeAttr = document.documentElement.getAttribute('data-theme');
+    if (prevThemeAttr !== nextThemeAttr && this.el.previewInner.querySelector('.mermaid-wrap')) {
+      this.debouncedMermaid();
+    }
 
     document.querySelectorAll('.ios-segment[data-theme-btn]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.themeBtn === prefs.theme);
@@ -6676,6 +6702,12 @@ class NotesApp {
         });
     }
 
+    // Determine current effective dark/light theme for smart toggle label
+    const isCurrentlyDark =
+      document.documentElement.getAttribute('data-theme') === 'dark' ||
+      (!document.documentElement.hasAttribute('data-theme') &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches);
+
     // 3. Actions
     const actions = [
       { title: 'New Note', sub: 'Create a blank note', icon: 'square-pen', kbd: '⌘N', run: () => this.createNote() },
@@ -6684,8 +6716,10 @@ class NotesApp {
       { title: 'Toggle Focus Mode', sub: 'Distraction-free writing', icon: 'maximize-2', kbd: '⌘⇧F', run: () => this.toggleFocusMode() },
       { title: 'Toggle Inspector', sub: 'Outline, stats & history', icon: 'panel-right', run: () => this.toggleInspector() },
       { title: 'Save Version Snapshot', sub: 'Checkpoint current note', icon: 'history', run: async () => { if (active) { await saveSnapshot(active.id, active.title, active.content, 'Manual snapshot'); showToast('Snapshot saved'); } } },
-      { title: 'Switch to Dark Mode', sub: 'Appearance', icon: 'moon', run: () => updatePrefs({ theme: 'dark' }) },
-      { title: 'Switch to Light Mode', sub: 'Appearance', icon: 'sun', run: () => updatePrefs({ theme: 'light' }) },
+      isCurrentlyDark
+        ? { title: 'Switch to Light Mode', sub: 'Appearance', icon: 'sun', run: () => updatePrefs({ theme: 'light' }) }
+        : { title: 'Switch to Dark Mode', sub: 'Appearance', icon: 'moon', run: () => updatePrefs({ theme: 'dark' }) },
+      { title: 'Use System Appearance', sub: 'Follow OS theme', icon: 'monitor-smartphone', run: () => updatePrefs({ theme: 'auto' }) },
       { title: 'View: Edit Only', sub: 'Layout', icon: 'pencil', kbd: '⌘1', run: () => updatePrefs({ viewMode: 'edit' }) },
       { title: 'View: Split', sub: 'Layout', icon: 'columns-2', kbd: '⌘2', run: () => updatePrefs({ viewMode: 'split' }) },
       { title: 'View: Preview Only', sub: 'Layout', icon: 'eye', kbd: '⌘3', run: () => updatePrefs({ viewMode: 'preview' }) },

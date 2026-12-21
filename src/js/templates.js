@@ -272,10 +272,15 @@ $$
 
 \`\`\`mermaid
 sequenceDiagram
-  User->>Editor: Types Markdown
-  Editor->>Parser: Renders GFM + KaTeX
-  Parser->>Preview: Updates live pane
-  Editor->>IndexedDB: Auto-saves note
+  actor U as User
+  participant E as Editor
+  participant P as Parser
+  participant V as Preview
+  participant D as IndexedDB
+  U->>E: Type Markdown
+  E->>P: Parse GFM and KaTeX
+  P->>V: Render live pane
+  E->>D: Auto-save note
 \`\`\`
 
 > [!IMPORTANT]

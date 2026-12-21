@@ -205,6 +205,7 @@ export class NotesApp {
 
   async init() {
     this.applyPrefs(AppState.prefs);
+    if (window.lucide) lucide.createIcons();
 
     // Handle mobile initial view mode nicely
     if (window.innerWidth <= 768 && AppState.prefs.viewMode === 'split') {
@@ -249,8 +250,13 @@ export class NotesApp {
 
   applyPrefs(prefs) {
     // Theme
+    const prevThemeAttr = document.documentElement.getAttribute('data-theme');
     if (prefs.theme === 'auto') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', prefs.theme);
+    const nextThemeAttr = document.documentElement.getAttribute('data-theme');
+    if (prevThemeAttr !== nextThemeAttr && this.el.previewInner.querySelector('.mermaid-wrap')) {
+      this.debouncedMermaid();
+    }
 
     document.querySelectorAll('.ios-segment[data-theme-btn]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.themeBtn === prefs.theme);
@@ -940,6 +946,12 @@ export class NotesApp {
         });
     }
 
+    // Determine current effective dark/light theme for smart toggle label
+    const isCurrentlyDark =
+      document.documentElement.getAttribute('data-theme') === 'dark' ||
+      (!document.documentElement.hasAttribute('data-theme') &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches);
+
     // 3. Actions
     const actions = [
       { title: 'New Note', sub: 'Create a blank note', icon: 'square-pen', kbd: '⌘N', run: () => this.createNote() },
@@ -948,8 +960,10 @@ export class NotesApp {
       { title: 'Toggle Focus Mode', sub: 'Distraction-free writing', icon: 'maximize-2', kbd: '⌘⇧F', run: () => this.toggleFocusMode() },
       { title: 'Toggle Inspector', sub: 'Outline, stats & history', icon: 'panel-right', run: () => this.toggleInspector() },
       { title: 'Save Version Snapshot', sub: 'Checkpoint current note', icon: 'history', run: async () => { if (active) { await saveSnapshot(active.id, active.title, active.content, 'Manual snapshot'); showToast('Snapshot saved'); } } },
-      { title: 'Switch to Dark Mode', sub: 'Appearance', icon: 'moon', run: () => updatePrefs({ theme: 'dark' }) },
-      { title: 'Switch to Light Mode', sub: 'Appearance', icon: 'sun', run: () => updatePrefs({ theme: 'light' }) },
+      isCurrentlyDark
+        ? { title: 'Switch to Light Mode', sub: 'Appearance', icon: 'sun', run: () => updatePrefs({ theme: 'light' }) }
+        : { title: 'Switch to Dark Mode', sub: 'Appearance', icon: 'moon', run: () => updatePrefs({ theme: 'dark' }) },
+      { title: 'Use System Appearance', sub: 'Follow OS theme', icon: 'monitor-smartphone', run: () => updatePrefs({ theme: 'auto' }) },
       { title: 'View: Edit Only', sub: 'Layout', icon: 'pencil', kbd: '⌘1', run: () => updatePrefs({ viewMode: 'edit' }) },
       { title: 'View: Split', sub: 'Layout', icon: 'columns-2', kbd: '⌘2', run: () => updatePrefs({ viewMode: 'split' }) },
       { title: 'View: Preview Only', sub: 'Layout', icon: 'eye', kbd: '⌘3', run: () => updatePrefs({ viewMode: 'preview' }) },

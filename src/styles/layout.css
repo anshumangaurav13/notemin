@@ -225,22 +225,26 @@
 }
 
 .filter-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
   appearance: none;
-  background: transparent;
+  background-color: transparent;
   color: var(--ios-text-secondary);
   border: none;
-  padding: 3px 16px 3px 4px;
+  padding: 3px 20px 3px 6px;
   border-radius: var(--radius-xs);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
   outline: none;
-  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
-                    linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position: calc(100% - 8px) 52%, calc(100% - 4px) 52%;
-  background-size: 4px 4px, 4px 4px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 4px center;
+  background-size: 12px 12px;
   background-repeat: no-repeat;
-  max-width: 140px;
+  max-width: 148px;
+}
+.filter-select::-ms-expand {
+  display: none;
 }
 
 .filter-select:hover {
@@ -461,6 +465,13 @@
 }
 
 /* Hover Quick Actions on Note Cards */
+.note-card:hover .note-card-row,
+.note-card:focus-within .note-card-row,
+.note-card:hover .note-card-snippet,
+.note-card:focus-within .note-card-snippet {
+  padding-right: 56px;
+}
+
 .note-card-actions {
   position: absolute;
   top: 7px;
@@ -992,10 +1003,11 @@ body.focus-mode #btn-focus {
     transform: translateX(-100%);
     opacity: 1;
     pointer-events: auto;
-    box-shadow: var(--ios-shadow-lg);
+    box-shadow: none;
   }
   #sidebar.open {
     transform: translateX(0);
+    box-shadow: var(--ios-shadow-lg);
   }
   .mode-switch button[data-mode="split"] {
     display: none;

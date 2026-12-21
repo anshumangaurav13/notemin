@@ -16,8 +16,8 @@
 #format-bar {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 6px 12px;
+  gap: 1px;
+  padding: 5px 8px;
   height: var(--formatbar-height);
   border-bottom: 0.5px solid var(--ios-separator);
   background: var(--ios-surface-subtle);
@@ -53,17 +53,17 @@
 
 .fmt-sep {
   width: 0.5px;
-  height: 18px;
+  height: 16px;
   background: var(--ios-separator);
-  margin: 0 6px;
+  margin: 0 3px;
   flex-shrink: 0;
 }
 
 .fmt-btn {
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   padding: 0;
-  border-radius: 7px;
+  border-radius: 6px;
   color: var(--ios-text-secondary);
   flex-shrink: 0;
 }
@@ -79,8 +79,8 @@
 }
 
 .fmt-btn .lucide {
-  width: 16px;
-  height: 16px;
+  width: 14.5px;
+  height: 14.5px;
   stroke-width: 1.95;
 }
 

@@ -220,8 +220,9 @@
 /* Wiki-Links */
 .wiki-link {
   display: inline;
-  padding: 1px 6px;
-  border-radius: 6px;
+  padding: 1px 5px;
+  margin: 0 1px;
+  border-radius: 5px;
   background: var(--ios-tint-soft);
   color: var(--doc-tint) !important;
   font-weight: 500;

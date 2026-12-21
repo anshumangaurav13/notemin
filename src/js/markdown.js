@@ -239,12 +239,14 @@ export async function hydrateMermaidDiagrams(container) {
   }
 
   for (const block of blocks) {
-    const code = decodeURIComponent(block.dataset.mermaid || '');
+    const code = decodeURIComponent(block.dataset.mermaid || '').trim();
     const id = `mmd-${++mermaidSeq}`;
     try {
       const { svg } = await window.mermaid.render(id, code);
       block.innerHTML = svg;
-    } catch {
+      block.dataset.mermaidRendered = 'true';
+    } catch (err) {
+      console.warn('Mermaid render error:', err?.message || err);
       block.innerHTML = `<pre class="mermaid-fallback">${escapeHtml(code)}</pre>`;
     }
   }
