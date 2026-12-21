@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Notes Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked-footnote/dist/index.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked-katex-extension/lib/index.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dexie/dist/dexie.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400;1,700;1,900&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    /* iOS System Variables - Light Mode (Default) */
+    :root {
+        --ios-bg: #F2F2F7;
+        --ios-surface: #FFFFFF;
+        --ios-text: #000000;
+        --ios-text-secondary: #8E8E93;
+        --ios-tint: #007AFF;
+        --ios-tint-active: #0056b3;
+        --ios-separator: rgba(60, 60, 67, 0.29);
+        --ios-glass: rgba(255, 255, 255, 0.85);
+        --ios-hover: rgba(0, 0, 0, 0.05);
+        --ios-danger: #FF3B30;
+        --ios-code-bg: #F4F4F5;
+        --ios-segment-bg: rgba(118, 118, 128, 0.12);
+        --ios-segment-active-shadow: 0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04);
+        --sidebar-width: 280px;
+    }
+
+    /* iOS System Variables - Dark Mode */
+    [data-theme="dark"] {
+        --ios-bg: #000000;
+        --ios-surface: #1C1C1E;
+        --ios-text: #FFFFFF;
+        --ios-text-secondary: #EBEBF5;
+        --ios-tint: #0A84FF;
+        --ios-tint-active: #409CFF;
+        --ios-separator: rgba(84, 84, 88, 0.65);
+        --ios-glass: rgba(29, 29, 31, 0.85);
+        --ios-hover: rgba(255, 255, 255, 0.1);
+        --ios-danger: #FF453A;
+        --ios-code-bg: #2C2C2E;
+        --ios-segment-bg: rgba(118, 118, 128, 0.24);
+        --ios-segment-active-shadow: 0 3px 8px rgba(0,0,0,0.4), 0 3px 1px rgba(0,0,0,0.2);
+    }
+
+    /* System Preference Dark Mode Fallback (if set to Auto) */
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+            --ios-bg: #000000;
+            --ios-surface: #1C1C1E;
+            --ios-text: #FFFFFF;
+            --ios-text-secondary: #EBEBF5;
+            --ios-tint: #0A84FF;
+            --ios-tint-active: #409CFF;
+            --ios-separator: rgba(84, 84, 88, 0.65);
+            --ios-glass: rgba(29, 29, 31, 0.85);
+            --ios-hover: rgba(255, 255, 255, 0.1);
+            --ios-danger: #FF453A;
+            --ios-code-bg: #2C2C2E;
+            --ios-segment-bg: rgba(118, 118, 128, 0.24);
+            --ios-segment-active-shadow: 0 3px 8px rgba(0,0,0,0.4), 0 3px 1px rgba(0,0,0,0.2);
+        }
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: var(--ios-bg);
+        color: var(--ios-text);
+        height: 100dvh; 
+        width: 100vw;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    
+    /* iOS Navigation Bar / Toolbar */
+    #toolbar {
+        background-color: var(--ios-glass);
+        backdrop-filter: blur(25px) saturate(200%);
+        -webkit-backdrop-filter: blur(25px) saturate(200%);
+        display: flex;
+        align-items: center;
+        padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px 16px;
+        flex-wrap: wrap;
+        gap: 6px;
+        z-index: 100;
+        border-bottom: 0.5px solid var(--ios-separator);
+    }
+
+    .tool-group {
+        display: flex;
+        gap: 2px;
+        align-items: center;
+        position: relative;
+    }
+
+    .tool-group::after {
+        content: '';
+        width: 1px;
+        height: 20px;
+        background-color: var(--ios-separator);
+        margin: 0 8px;
+    }
+
+    .tool-group:last-child::after {
+        display: none;
+    }
+
+    .tool-group.spacer {
+        flex: 1;
+        justify-content: flex-end;
+    }
+
+    .tool-group.spacer::after { display: none; }
+
+    button {
+        background: transparent;
+        color: var(--ios-tint);
+        border: none;
+        padding: 8px;
+        border-radius: 8px;
+        font-family: 'Inter Tight', sans-serif;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    button:hover:not(:disabled) {
+        background: var(--ios-hover);
+    }
+
+    button:active:not(:disabled) {
+        opacity: 0.7;
+    }
+
+    button:disabled {
+        color: var(--ios-text-secondary);
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .btn-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .lucide {
+        width: 20px;
+        height: 20px;
+        stroke-width: 2;
+    }
+
+    /* Layout Wrapper */
+    #app-body {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* iOS Sidebar (Master View) */
+    #sidebar {
+        width: var(--sidebar-width);
+        background-color: var(--ios-bg);
+        border-right: 0.5px solid var(--ios-separator);
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        z-index: 50;
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 768px) {
+        #sidebar {
+            position: absolute;
+            height: 100%;
+            transform: translateX(-100%);
+            box-shadow: 4px 0 16px rgba(0,0,0,0.1);
+        }
+        #sidebar.open {
+            transform: translateX(0);
+        }
+        .sidebar-overlay {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.2);
+            z-index: 40;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+    }
+
+    #sidebar.closed {
+        transform: translateX(-100%);
+        margin-right: calc(var(--sidebar-width) * -1);
+    }
+
+    .sidebar-header {
+        padding: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .sidebar-header h3 {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--ios-text);
+        letter-spacing: -0.5px;
+    }
+
+    #note-list {
+        list-style: none;
+        overflow-y: auto;
+        flex: 1;
+        padding: 0 16px 8px 16px;
+    }
+
+    #note-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 14px;
+        margin-bottom: 4px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    #note-list li:hover {
+        background-color: var(--ios-hover);
+    }
+
+    #note-list li.active {
+        background-color: var(--ios-tint);
+        color: #FFF;
+    }
+
+    .note-title {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 15px;
+        font-weight: 500;
+        outline: none;
+    }
+
+    .note-title[contenteditable="true"] {
+        cursor: text;
+        border-bottom: 1px solid rgba(255,255,255,0.5);
+    }
+
+    .delete-btn {
+        padding: 6px;
+        color: var(--ios-text-secondary);
+        transition: color 0.2s;
+        border-radius: 50%;
+    }
+
+    #note-list li.active .delete-btn {
+        color: rgba(255,255,255,0.8);
+    }
+
+    .delete-btn:hover {
+        background: rgba(255,59,48,0.1);
+        color: var(--ios-danger);
+    }
+
+    .delete-btn.confirming {
+        color: var(--ios-surface) !important;
+        background: var(--ios-danger);
+    }
+
+    /* Toolbar Select Dropdown */
+    .ios-select {
+        appearance: none;
+        background-color: var(--ios-segment-bg);
+        color: var(--ios-tint);
+        border: none;
+        padding: 6px 28px 6px 12px;
+        border-radius: 8px;
+        font-family: 'Inter Tight', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        outline: none;
+        background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23007AFF%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px top 50%;
+        background-size: 10px auto;
+        margin-right: 8px;
+    }
+
+    /* iOS Segmented Control Theme Switcher */
+    .sidebar-footer {
+        padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 16px) 16px;
+        border-top: 0.5px solid var(--ios-separator);
+        background: var(--ios-bg);
+    }
+
+    .ios-segmented-control {
+        display: flex;
+        background-color: var(--ios-segment-bg);
+        padding: 2px;
+        border-radius: 8px;
+    }
+
+    .ios-segment {
+        flex: 1;
+        background: transparent;
+        border: none;
+        padding: 6px 0;
+        border-radius: 6px;
+        color: var(--ios-text-secondary);
+        font-weight: 500;
+        font-size: 13px;
+        transition: all 0.2s ease;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .ios-segment:hover {
+        background: transparent;
+        color: var(--ios-text);
+    }
+
+    .ios-segment.active {
+        background-color: var(--ios-surface);
+        color: var(--ios-text);
+        box-shadow: var(--ios-segment-active-shadow);
+    }
+    
+    .ios-segment .lucide {
+        width: 16px;
+        height: 16px;
+    }
+
+    /* Main Content Area (Detail View) */
+    #main-area {
+        display: flex;
+        flex: 1;
+        height: 100%;
+        overflow: hidden;
+        background-color: var(--ios-surface);
+    }
+
+    .pane {
+        height: 100%;
+        overflow-y: auto;
+        padding: 32px 40px;
+        outline: none;
+        scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch; 
+    }
+
+    #editor-container {
+        width: 50%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #editor {
+        flex: 1;
+        width: 100%;
+        background: transparent;
+        color: var(--ios-text);
+        font-family: 'SF Mono', ui-monospace, Menlo, Monaco, monospace;
+        font-size: 15px;
+        border: none;
+        resize: none;
+        line-height: 1.6;
+        outline: none;
+    }
+
+    #editor::placeholder {
+        color: var(--ios-text-secondary);
+    }
+
+    /* iPadOS-style Split Resizer */
+    #resizer {
+        width: 16px;
+        background-color: transparent;
+        cursor: col-resize;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        touch-action: none;
+        z-index: 10;
+        position: relative;
+    }
+
+    #resizer::after {
+        content: "";
+        width: 4px;
+        height: 36px;
+        background-color: var(--ios-separator);
+        border-radius: 4px;
+        transition: background 0.2s ease;
+    }
+
+    #resizer:hover::after, #resizer:active::after {
+        background-color: var(--ios-text-secondary);
+    }
+
+    /* --- Document Themes Configuration --- */
+    #preview {
+        --doc-font: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+        --doc-bg: var(--ios-surface);
+        --doc-text: var(--ios-text);
+        --doc-text-secondary: var(--ios-text-secondary);
+        --doc-tint: var(--ios-tint);
+        --doc-border: var(--ios-separator);
+        --doc-code-bg: var(--ios-code-bg);
+        --doc-code-font: 'SF Mono', ui-monospace, Menlo, Monaco, monospace;
+        --doc-radius: 12px;
+        --doc-h-spacing: -0.5px;
+        --doc-h-weight: 600;
+        --doc-line-height: 1.6;
+    }
+
+    #preview[data-doc-theme="academic"] {
+        --doc-font: 'Merriweather', Georgia, serif;
+        --doc-bg: #FDFBF7;
+        --doc-text: #111111;
+        --doc-text-secondary: #555555;
+        --doc-tint: #800000;
+        --doc-border: #DCD7CB;
+        --doc-code-bg: #F0ECE1;
+        --doc-code-font: 'SF Mono', ui-monospace, monospace;
+        --doc-radius: 4px;
+        --doc-h-spacing: 0px;
+        --doc-h-weight: 700;
+        --doc-line-height: 1.8;
+    }
+
+    #preview[data-doc-theme="notion"] {
+        --doc-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        --doc-bg: #FFFFFF;
+        --doc-text: #37352F;
+        --doc-text-secondary: #787774;
+        --doc-tint: #000000;
+        --doc-border: #E9E9E7;
+        --doc-code-bg: #F7F6F3;
+        --doc-code-font: 'SF Mono', ui-monospace, monospace;
+        --doc-radius: 4px;
+        --doc-h-spacing: -0.02em;
+        --doc-h-weight: 600;
+        --doc-line-height: 1.6;
+    }
+
+    #preview[data-doc-theme="typewriter"] {
+        --doc-font: 'Courier Prime', Courier, monospace;
+        --doc-bg: #F4F4F0;
+        --doc-text: #222222;
+        --doc-text-secondary: #555555;
+        --doc-tint: #0000EE;
+        --doc-border: #222222;
+        --doc-code-bg: #EAEAE5;
+        --doc-code-font: 'Courier Prime', Courier, monospace;
+        --doc-radius: 0px;
+        --doc-h-spacing: 0px;
+        --doc-h-weight: 700;
+        --doc-line-height: 1.5;
+    }
+
+    #preview {
+        flex: 1;
+        width: 50%;
+        line-height: var(--doc-line-height);
+        word-wrap: break-word;
+        font-size: 16px;
+        border-left: 0.5px solid var(--ios-separator);
+        background-color: var(--doc-bg);
+        color: var(--doc-text);
+        font-family: var(--doc-font);
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+    @media (max-width: 768px) {
+        #main-area {
+            flex-direction: column;
+        }
+        #editor-container { width: 100% !important; flex: 1; }
+        #preview { width: 100% !important; flex: 1; border-left: none; border-top: 0.5px solid var(--ios-separator); }
+        #resizer { width: 100%; height: 16px; cursor: row-resize; }
+        #resizer::after { width: 36px; height: 4px; }
+        .pane { padding: 20px; }
+    }
+    
+    /* Apple Typography Markdown Styles */
+    #preview h1 { font-size: 2em; font-weight: var(--doc-h-weight); letter-spacing: var(--doc-h-spacing); margin-top: 1.2em; margin-bottom: 0.4em; }
+    #preview h2 { font-size: 1.5em; font-weight: var(--doc-h-weight); letter-spacing: calc(var(--doc-h-spacing) * 0.8); margin-top: 1.2em; margin-bottom: 0.4em; }
+    #preview h3 { font-size: 1.25em; font-weight: var(--doc-h-weight); margin-top: 1em; margin-bottom: 0.4em; }
+    #preview h1:first-child, #preview h2:first-child, #preview h3:first-child { margin-top: 0; }
+    #preview p { margin-bottom: 1em; }
+    #preview a { color: var(--doc-tint); text-decoration: none; }
+    #preview a:hover { text-decoration: underline; }
+    #preview code { background: var(--doc-code-bg); padding: 3px 6px; border-radius: 6px; font-family: var(--doc-code-font); font-size: 0.9em; }
+    #preview pre { background: var(--doc-code-bg); padding: 16px; border-radius: var(--doc-radius); overflow-x: auto; margin-bottom: 1em; border: 1px solid var(--doc-border); }
+    #preview pre code { background: transparent; padding: 0; font-size: 0.9em; border: none; }
+    #preview blockquote { border-left: 3px solid var(--doc-tint); padding-left: 16px; color: var(--doc-text-secondary); margin-bottom: 1em; }
+    #preview img { max-width: 100%; border-radius: var(--doc-radius); margin: 16px 0; display: block; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    #preview ul, #preview ol { margin-bottom: 1em; padding-left: 24px; }
+    #preview li { margin-bottom: 4px; }
+    #preview table { border-collapse: collapse; width: 100%; margin-bottom: 1em; border-radius: var(--doc-radius); overflow: hidden; }
+    #preview th, #preview td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--doc-border); }
+    #preview th { font-weight: 600; background-color: var(--doc-code-bg); }
+    #preview hr { border: none; border-top: 1px solid var(--doc-border); margin: 2em 0; }
+    
+    /* Extended Markdown (Footnotes) */
+    #preview sup { vertical-align: super; font-size: 0.8em; }
+    #preview .footnotes { margin-top: 2em; padding-top: 1em; border-top: 1px solid var(--doc-border); font-size: 0.9em; color: var(--doc-text-secondary); }
+    #preview .footnotes ol { padding-left: 1.5em; }
+    #preview .footnotes li { margin-bottom: 0.5em; }
+    #preview .footnotes p { margin-bottom: 0; display: inline; }
+    #preview .footnote-backref { text-decoration: none; color: var(--doc-tint); margin-left: 6px; font-family: var(--doc-code-font); font-size: 0.9em; }
+
+    /* Input checkboxes for task lists */
+    #preview input[type="checkbox"] {
+        accent-color: var(--doc-tint);
+        width: 16px; height: 16px;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+
+    /* iOS Custom Modal */
+    .ios-modal-overlay {
+        position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.4);
+        z-index: 1000;
+        display: none; align-items: center; justify-content: center;
+        opacity: 0; transition: opacity 0.2s ease;
+    }
+    .ios-modal-overlay.active { display: flex; opacity: 1; }
+    .ios-modal {
+        background: var(--ios-surface);
+        width: 270px;
+        border-radius: 14px;
+        display: flex; flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .ios-modal h3 { text-align: center; padding: 18px 16px 12px; font-size: 17px; font-weight: 600; }
+    .ios-modal-body { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .ios-modal-body label { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+    .ios-modal-body input { width: 70px; padding: 6px; border: 0.5px solid var(--ios-separator); border-radius: 6px; text-align: center; background: var(--ios-bg); color: var(--ios-text); font-size: 15px; }
+    .ios-modal-actions { display: flex; border-top: 0.5px solid var(--ios-separator); }
+    .ios-modal-actions button { flex: 1; padding: 12px; border: none; background: transparent; font-size: 17px; color: var(--ios-tint); cursor: pointer; border-right: 0.5px solid var(--ios-separator); border-radius: 0; }
+    .ios-modal-actions button:last-child { border-right: none; }
+    .ios-modal-actions button:active { background: var(--ios-hover); }
+</style>
+</head>
+<body>
+
+<div id="toolbar">
+    <div class="tool-group">
+        <button class="btn-icon" onclick="toggleSidebar()" title="Toggle Sidebar">
+            <i data-lucide="panel-left"></i>
+        </button>
+    </div>
+    
+    <div class="tool-group">
+        <button class="btn-icon" id="btn-undo" onclick="undo()" title="Undo" disabled>
+            <i data-lucide="undo-2"></i>
+        </button>
+        <button class="btn-icon" id="btn-redo" onclick="redo()" title="Redo" disabled>
+            <i data-lucide="redo-2"></i>
+        </button>
+    </div>
+
+    <div class="tool-group">
+        <button class="btn-icon" onclick="insertAtLineStart('# ')" title="Heading 1"><i data-lucide="heading-1"></i></button>
+        <button class="btn-icon" onclick="insertAtLineStart('## ')" title="Heading 2"><i data-lucide="heading-2"></i></button>
+        <button class="btn-icon" onclick="insertAtLineStart('### ')" title="Heading 3"><i data-lucide="heading-3"></i></button>
+    </div>
+
+    <div class="tool-group">
+        <button class="btn-icon" onclick="wrapText('**', '**')" title="Bold"><i data-lucide="bold"></i></button>
+        <button class="btn-icon" onclick="wrapText('*', '*')" title="Italic"><i data-lucide="italic"></i></button>
+        <button class="btn-icon" onclick="wrapText('~~', '~~')" title="Strikethrough"><i data-lucide="strikethrough"></i></button>
+    </div>
+
+    <div class="tool-group">
+        <button class="btn-icon" onclick="insertList('bullet')" title="Bullet List"><i data-lucide="list"></i></button>
+        <button class="btn-icon" onclick="insertList('number')" title="Numbered List"><i data-lucide="list-ordered"></i></button>
+        <button class="btn-icon" onclick="insertList('task')" title="Task List"><i data-lucide="list-todo"></i></button>
+    </div>
+
+    <div class="tool-group">
+        <button class="btn-icon" onclick="insertAtLineStart('> ')" title="Quote"><i data-lucide="text-quote"></i></button>
+        <button class="btn-icon" onclick="wrapText('[', '](https://)')" title="Link"><i data-lucide="link"></i></button>
+        <button class="btn-icon" onclick="document.getElementById('image-upload').click()" title="Insert Image"><i data-lucide="image"></i></button>
+        <button class="btn-icon" onclick="wrapText('\n```\n', '\n```\n')" title="Code Block"><i data-lucide="code"></i></button>
+        <button class="btn-icon" onclick="wrapText('$$\n', '\n$$')" title="Math Block"><i data-lucide="sigma"></i></button>
+        <button class="btn-icon" onclick="openTableModal()" title="Table"><i data-lucide="table"></i></button>
+        <button class="btn-icon" onclick="insertHR()" title="Divider"><i data-lucide="minus"></i></button>
+    </div>
+
+    <div class="tool-group spacer">
+        <select id="doc-theme-select" onchange="setDocTheme(this.value)" class="ios-select" title="Document Theme">
+            <option value="ios">iOS Default</option>
+            <option value="academic">Academic</option>
+            <option value="notion">Minimalist</option>
+            <option value="typewriter">Typewriter</option>
+        </select>
+        <button onclick="downloadFile('md')" title="Export Markdown">
+            <i data-lucide="file-down" style="margin-right: 6px; width: 16px; height: 16px;"></i> .md
+        </button>
+        <button onclick="downloadFile('html')" title="Export HTML">
+            <i data-lucide="file-code" style="margin-right: 6px; width: 16px; height: 16px;"></i> .html
+        </button>
+    </div>
+</div>
+
+<div id="app-body">
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <div id="sidebar">
+        <div class="sidebar-header">
+            <h3>Notes</h3>
+            <button class="btn-icon" onclick="createNewNote()" title="New Note">
+                <i data-lucide="square-pen"></i>
+            </button>
+        </div>
+        <ul id="note-list"></ul>
+        
+        <div class="sidebar-footer">
+            <div class="ios-segmented-control">
+                <button class="ios-segment" data-theme-btn="auto" onclick="setTheme('auto')" title="System Auto">
+                    <i data-lucide="monitor-smartphone"></i>
+                </button>
+                <button class="ios-segment" data-theme-btn="light" onclick="setTheme('light')" title="Light Mode">
+                    <i data-lucide="sun"></i>
+                </button>
+                <button class="ios-segment" data-theme-btn="dark" onclick="setTheme('dark')" title="Dark Mode">
+                    <i data-lucide="moon"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-area">
+        <div id="editor-container">
+            <textarea id="editor" class="pane" spellcheck="false" placeholder="Start typing..."></textarea>
+        </div>
+        <div id="resizer"></div>
+        <div id="preview" class="pane"></div>
+    </div>
+</div>
+
+<input type="file" id="image-upload" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+
+<div id="tableModal" class="ios-modal-overlay">
+    <div class="ios-modal">
+        <h3>Insert Table</h3>
+        <div class="ios-modal-body">
+            <label>Columns <input type="number" id="tableCols" value="3" min="1" max="15"></label>
+            <label>Rows <input type="number" id="tableRows" value="3" min="1" max="50"></label>
+        </div>
+        <div class="ios-modal-actions">
+            <button onclick="closeTableModal()">Cancel</button>
+            <button onclick="confirmTableModal()" style="font-weight: 600;">Insert</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Theme Initialization & Switching ---
+    function setTheme(theme) {
+        if (theme === 'auto') {
+            document.documentElement.removeAttribute('data-theme');
+            localStorage.removeItem('notes-pro-theme');
+        } else {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('notes-pro-theme', theme);
+        }
+        
+        // Update UI Segmentation State
+        document.querySelectorAll('.ios-segment').forEach(btn => btn.classList.remove('active'));
+        const activeBtn = document.querySelector(`.ios-segment[data-theme-btn="${theme}"]`);
+        if (activeBtn) activeBtn.classList.add('active');
+    }
+
+    // Load saved theme immediately to prevent flashing
+    const savedTheme = localStorage.getItem('notes-pro-theme') || 'auto';
+    setTheme(savedTheme);
+
+    // Document Preview Theme Logic
+    function setDocTheme(themeId) {
+        document.getElementById('preview').setAttribute('data-doc-theme', themeId);
+        document.getElementById('doc-theme-select').value = themeId;
+        localStorage.setItem('notes-pro-doc-theme', themeId);
+    }
+    const savedDocTheme = localStorage.getItem('notes-pro-doc-theme') || 'ios';
+    setDocTheme(savedDocTheme);
+
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    const editor = document.getElementById('editor');
+    const preview = document.getElementById('preview');
+    const resizer = document.getElementById('resizer');
+    const editorContainer = document.getElementById('editor-container');
+    const btnUndo = document.getElementById('btn-undo');
+    const btnRedo = document.getElementById('btn-redo');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.querySelector('.sidebar-overlay');
+
+    function toggleSidebar() {
+        if (window.innerWidth <= 768) {
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        } else {
+            sidebar.classList.toggle('closed');
+        }
+    }
+
+    // --- Dexie.js Database Setup ---
+    const db = new Dexie("NotesProDB");
+    db.version(1).stores({
+        notes: '++id, title, updatedAt'
+    });
+    // V2: Add images store to hide base64 strings from the editor
+    db.version(2).stores({
+        notes: '++id, title, updatedAt',
+        images: '++id, noteId'
+    });
+
+    let currentNoteId = null;
+    let imageCache = new Map();
+
+    async function loadNotesList() {
+        const notes = await db.notes.orderBy('updatedAt').reverse().toArray();
+        const list = document.getElementById('note-list');
+        list.innerHTML = '';
+        
+        if (notes.length === 0) {
+            await createNewNote();
+            return;
+        }
+
+        notes.forEach(note => {
+            const isActive = note.id === currentNoteId;
+            const li = document.createElement('li');
+            li.className = isActive ? 'active' : '';
+            
+            li.innerHTML = `
+                <span class="note-title" 
+                      spellcheck="false"
+                      contenteditable="${isActive}" 
+                      onblur="renameNote(${note.id}, this.innerText)" 
+                      onkeydown="if(event.key === 'Enter') { event.preventDefault(); this.blur(); }" 
+                      onclick="if(!${isActive}) switchNote(${note.id})"
+                      title="${isActive ? 'Click to rename' : note.title}">
+                    ${note.title || 'New Note'}
+                </span>
+                <button class="delete-btn" onclick="handleDeleteClick(${note.id}, this, event)" title="Delete">
+                    <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+                </button>
+            `;
+            list.appendChild(li);
+        });
+        
+        // Re-initialize icons for dynamically added elements
+        lucide.createIcons();
+    }
+
+    async function renameNote(id, newTitle) {
+        newTitle = newTitle.trim();
+        if (!newTitle) newTitle = 'New Note';
+        await db.notes.update(id, { title: newTitle, updatedAt: Date.now() });
+        loadNotesList();
+    }
+
+    async function createNewNote() {
+        const id = await db.notes.add({
+            title: 'New Note',
+            content: '# New Note\n\n',
+            updatedAt: Date.now()
+        });
+        await switchNote(id);
+    }
+
+    async function switchNote(id) {
+        currentNoteId = id;
+        localStorage.setItem('notes-pro-active-note', id);
+        const note = await db.notes.get(id);
+        
+        // Pre-load all associated images for this note into the cache
+        imageCache.clear();
+        const images = await db.images.where('noteId').equals(id).toArray();
+        images.forEach(img => imageCache.set(img.id, img.data));
+        
+        isNavigatingHistory = true; 
+        editor.value = note.content;
+        updatePreview();
+        
+        historyStack = [];
+        historyIndex = -1;
+        saveState(); 
+        isNavigatingHistory = false;
+
+        loadNotesList();
+        
+        if (window.innerWidth <= 768 && sidebar.classList.contains('open')) {
+            toggleSidebar();
+        }
+    }
+
+    let deleteTimers = {};
+    
+    async function handleDeleteClick(id, btn, event) {
+        event.stopPropagation();
+        
+        if (btn.classList.contains('confirming')) {
+            clearTimeout(deleteTimers[id]);
+            delete deleteTimers[id];
+            
+            await db.notes.delete(id);
+            const remaining = await db.notes.count();
+            if (remaining === 0) {
+                await createNewNote();
+            } else if (currentNoteId === id) {
+                const notes = await db.notes.orderBy('updatedAt').reverse().toArray();
+                await switchNote(notes[0].id);
+            } else {
+                loadNotesList();
+            }
+        } else {
+            document.querySelectorAll('.delete-btn.confirming').forEach(b => {
+                b.classList.remove('confirming');
+                b.innerHTML = '<i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>';
+            });
+            
+            btn.classList.add('confirming');
+            btn.innerHTML = '<i data-lucide="check" style="width: 16px; height: 16px;"></i>';
+            lucide.createIcons();
+            
+            deleteTimers[id] = setTimeout(() => {
+                if (btn && btn.classList) {
+                    btn.classList.remove('confirming');
+                    btn.innerHTML = '<i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>';
+                    lucide.createIcons();
+                }
+            }, 3000);
+        }
+    }
+
+    async function autoSaveNote() {
+        if (!currentNoteId) return;
+        const content = editor.value;
+        const note = await db.notes.get(currentNoteId);
+        let title = note.title;
+
+        if (title === 'New Note') {
+            const firstLine = content.split('\n')[0];
+            if (firstLine && firstLine.trim() !== '' && firstLine.trim() !== '#') {
+                title = firstLine.replace(/^[#\s]+/, '').substring(0, 30);
+            }
+        }
+        
+        await db.notes.update(currentNoteId, {
+            title,
+            content,
+            updatedAt: Date.now()
+        });
+        loadNotesList(); 
+    }
+
+    // --- Unified History System ---
+    const MAX_HISTORY = 30;
+    let historyStack = [];
+    let historyIndex = -1;
+    let isNavigatingHistory = false;
+
+    function saveState() {
+        if (isNavigatingHistory) return;
+        const currentState = { value: editor.value, start: editor.selectionStart, end: editor.selectionEnd };
+        if (historyIndex >= 0 && historyStack[historyIndex].value === currentState.value) return;
+        if (historyIndex < historyStack.length - 1) historyStack = historyStack.slice(0, historyIndex + 1);
+
+        historyStack.push(currentState);
+        if (historyStack.length > MAX_HISTORY) historyStack.shift(); 
+        else historyIndex++;
+        
+        updateHistoryButtons();
+    }
+
+    function updateHistoryButtons() {
+        btnUndo.disabled = historyIndex <= 0;
+        btnRedo.disabled = historyIndex >= historyStack.length - 1;
+    }
+
+    function undo() {
+        if (historyIndex > 0) {
+            isNavigatingHistory = true; historyIndex--;
+            applyState(historyStack[historyIndex]);
+            isNavigatingHistory = false;
+        }
+    }
+
+    function redo() {
+        if (historyIndex < historyStack.length - 1) {
+            isNavigatingHistory = true; historyIndex++;
+            applyState(historyStack[historyIndex]);
+            isNavigatingHistory = false;
+        }
+    }
+
+    function applyState(state) {
+        editor.value = state.value;
+        editor.setSelectionRange(state.start, state.end);
+        updatePreview();
+        updateHistoryButtons();
+        editor.focus();
+        autoSaveNote(); 
+    }
+
+    editor.addEventListener('keydown', (e) => {
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        const value = editor.value;
+
+        // Hotkeys
+        if (e.ctrlKey || e.metaKey) {
+            if (e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; } 
+            else if (e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+            else if (e.key.toLowerCase() === 'b') { e.preventDefault(); wrapText('**', '**'); return; }
+            else if (e.key.toLowerCase() === 'i') { e.preventDefault(); wrapText('*', '*'); return; }
+        }
+
+        // --- Markdown Auto-Typing Magic ---
+
+        // 1. Auto-continue lists & blockquotes
+        if (e.key === 'Enter') {
+            const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+            const currentLine = value.substring(lineStart, start);
+            const listMatch = currentLine.match(/^(\s*)([*+-]|\d+\.|>)\s+(\[\s?\]\s+|\[x\]\s+)?(.*)$/i);
+
+            if (listMatch) {
+                e.preventDefault();
+                const indent = listMatch[1];
+                const marker = listMatch[2];
+                const isTask = listMatch[3];
+                const content = listMatch[4];
+
+                // If empty list item, break out of it
+                if (!content.trim()) {
+                    executeAction(() => {
+                        editor.value = value.substring(0, lineStart) + '\n' + value.substring(end);
+                        editor.setSelectionRange(lineStart + 1, lineStart + 1);
+                    });
+                    return;
+                }
+
+                // Continue list
+                let newMarker = marker;
+                if (/\d+\./.test(marker)) {
+                    newMarker = (parseInt(marker) + 1) + '.';
+                }
+                const prefix = `\n${indent}${newMarker} ${isTask ? '[ ] ' : ''}`;
+                
+                executeAction(() => {
+                    editor.value = value.substring(0, start) + prefix + value.substring(end);
+                    const newPos = start + prefix.length;
+                    editor.setSelectionRange(newPos, newPos);
+                });
+                return;
+            }
+        }
+
+        // 2. Tab to Indent / Unindent
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            executeAction(() => {
+                if (start === end) {
+                    if (e.shiftKey) {
+                        // Unindent single line
+                        const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+                        const line = value.substring(lineStart, start);
+                        if (line.endsWith('  ')) {
+                            editor.value = value.substring(0, start - 2) + value.substring(start);
+                            editor.setSelectionRange(start - 2, start - 2);
+                        }
+                    } else {
+                        // Indent
+                        editor.value = value.substring(0, start) + '  ' + value.substring(end);
+                        editor.setSelectionRange(start + 2, start + 2);
+                    }
+                } else {
+                    // Multi-line indent/unindent
+                    const selectionStartLine = value.lastIndexOf('\n', start - 1) + 1;
+                    const textBefore = value.substring(0, selectionStartLine);
+                    const selectedText = value.substring(selectionStartLine, end);
+                    const textAfter = value.substring(end);
+
+                    if (e.shiftKey) {
+                        const unindented = selectedText.replace(/^  /gm, '');
+                        editor.value = textBefore + unindented + textAfter;
+                        editor.setSelectionRange(start, start + unindented.length);
+                    } else {
+                        const indented = selectedText.replace(/^/gm, '  ');
+                        editor.value = textBefore + indented + textAfter;
+                        const addedSpaces = indented.length - selectedText.length;
+                        editor.setSelectionRange(start + 2, end + addedSpaces);
+                    }
+                }
+            });
+            return;
+        }
+
+        // 3. Auto-pair brackets and quotes
+        const pairs = { '{': '}', '[': ']', '(': ')', '"': '"', "'": "'", '`': '`' };
+        if (pairs[e.key]) {
+            const nextChar = value[end];
+            const isWordChar = /^\w$/.test(nextChar); // Don't auto-pair if typing right before a word
+            
+            if (start !== end) {
+                // Wrap selected text
+                e.preventDefault();
+                executeAction(() => {
+                    const text = value.substring(start, end);
+                    editor.value = value.substring(0, start) + e.key + text + pairs[e.key] + value.substring(end);
+                    editor.setSelectionRange(start + 1, end + 1);
+                });
+                return;
+            } else if (!isWordChar) {
+                e.preventDefault();
+                executeAction(() => {
+                    editor.value = value.substring(0, start) + e.key + pairs[e.key] + value.substring(end);
+                    editor.setSelectionRange(start + 1, start + 1);
+                });
+                return;
+            }
+        }
+
+        // 4. Skip over closing pairs if typing them manually
+        const closePairs = ['}', ']', ')', '"', "'", '`'];
+        if (closePairs.includes(e.key) && start === end) {
+            if (value[start] === e.key) {
+                e.preventDefault();
+                editor.setSelectionRange(start + 1, start + 1);
+                return;
+            }
+        }
+    });
+
+    let typingTimer;
+    editor.addEventListener('input', () => {
+        updatePreview();
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => { saveState(); autoSaveNote(); }, 600);
+    });
+
+    // Configure marked options to support GitHub Flavored Markdown (task lists, etc)
+    marked.setOptions({
+        gfm: true,
+        breaks: true
+    });
+
+    // Enable Footnotes extension
+    marked.use(markedFootnote());
+
+    // Enable KaTeX extension for Math
+    marked.use(markedKatex({ throwOnError: false }));
+
+    // Custom renderer to intercept our short 'local:' tags and swap them for the real base64 image
+    marked.use({
+        renderer: {
+            image(href, title, text) {
+                // Support both new marked (object) and old marked (positional) arguments
+                const link = typeof href === 'object' ? href.href : href;
+                const altText = typeof href === 'object' ? href.text : text;
+                const imgTitle = typeof href === 'object' ? href.title : title;
+
+                if (link && link.startsWith('local:')) {
+                    const id = parseInt(link.split(':')[1]);
+                    const base64 = imageCache.get(id);
+                    if (base64) {
+                        return `<img src="${base64}" alt="${altText || ''}" title="${imgTitle || ''}">`;
+                    }
+                }
+                return false; // Fallback to default renderer
+            }
+        }
+    });
+
+    const updatePreview = () => { preview.innerHTML = marked.parse(editor.value); };
+
+    function executeAction(actionFn) { saveState(); actionFn(); updatePreview(); saveState(); autoSaveNote(); }
+
+    function wrapText(prefix, suffix) {
+        executeAction(() => {
+            const start = editor.selectionStart, end = editor.selectionEnd, text = editor.value;
+            editor.value = text.substring(0, start) + prefix + text.substring(start, end) + suffix + text.substring(end);
+            editor.focus(); editor.setSelectionRange(start + prefix.length, end + prefix.length);
+        });
+    }
+
+    function insertAtLineStart(prefix) {
+        executeAction(() => {
+            const start = editor.selectionStart, text = editor.value, lineStart = text.lastIndexOf('\n', start - 1) + 1;
+            editor.value = text.substring(0, lineStart) + prefix + text.substring(lineStart);
+            editor.focus(); const newPos = start + prefix.length; editor.setSelectionRange(newPos, newPos);
+        });
+    }
+
+    function insertList(type) {
+        let prefix = '';
+        if (type === 'bullet') prefix = '- ';
+        if (type === 'number') prefix = '1. ';
+        if (type === 'task') prefix = '- [ ] ';
+        
+        executeAction(() => {
+            const start = editor.selectionStart, text = editor.value;
+            const lineStart = text.lastIndexOf('\n', start - 1) + 1;
+            const needsNewLine = lineStart !== start && text.substring(lineStart, start).trim() !== '';
+            
+            const insertStr = (needsNewLine ? '\n' : '') + prefix;
+            editor.value = text.substring(0, start) + insertStr + text.substring(start);
+            editor.focus(); 
+            const newPos = start + insertStr.length; 
+            editor.setSelectionRange(newPos, newPos);
+        });
+    }
+
+    function openTableModal() {
+        document.getElementById('tableModal').classList.add('active');
+    }
+    
+    function closeTableModal() {
+        document.getElementById('tableModal').classList.remove('active');
+    }
+    
+    function confirmTableModal() {
+        const cols = Math.max(1, parseInt(document.getElementById('tableCols').value) || 3);
+        const rows = Math.max(1, parseInt(document.getElementById('tableRows').value) || 3);
+        closeTableModal();
+
+        let tableMd = '\n';
+        tableMd += '| ' + Array(cols).fill('Header').join(' | ') + ' |\n';
+        tableMd += '| ' + Array(cols).fill('--------').join(' | ') + ' |\n';
+        for (let i = 0; i < rows; i++) {
+            tableMd += '| ' + Array(cols).fill('Cell').join(' | ') + ' |\n';
+        }
+        tableMd += '\n';
+
+        wrapText(tableMd, '');
+    }
+    
+    function insertHR() { wrapText('\n\n---\n\n', ''); }
+
+    // Centralized image processor that saves to DB and inserts short tag
+    async function processAndInsertImage(file, base64Data) {
+        if (!currentNoteId) return;
+        
+        // Save the massive string to the database instead of the editor
+        const imageId = await db.images.add({ noteId: currentNoteId, data: base64Data });
+        imageCache.set(imageId, base64Data);
+        
+        executeAction(() => {
+            const start = editor.selectionStart;
+            // Insert our clean "text pill"
+            const imgMd = `\n![🖼️ Image Attachment](local:${imageId})\n`;
+            editor.value = editor.value.substring(0, start) + imgMd + editor.value.substring(editor.selectionEnd);
+            editor.focus();
+            const newPos = start + imgMd.length;
+            editor.setSelectionRange(newPos, newPos);
+        });
+    }
+
+    function handleImageUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            processAndInsertImage(file, e.target.result);
+            event.target.value = ''; // Reset for same file re-upload
+        };
+        reader.readAsDataURL(file);
+    }
+
+    editor.addEventListener('paste', (e) => {
+        const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+        for (let item of items) {
+            if (item.type.indexOf('image') === 0) {
+                e.preventDefault();
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    processAndInsertImage(item.getAsFile(), event.target.result);
+                };
+                reader.readAsDataURL(item.getAsFile());
+            }
+        }
+    });
+
+    // --- Dynamic File Naming Downloads ---
+    async function downloadFile(type) {
+        const note = await db.notes.get(currentNoteId);
+        const safeTitle = (note.title || 'New Note').trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/gi, '').toLowerCase();
+        const filename = `${safeTitle || 'document'}.${type}`;
+        
+        let content, mimeType;
+        if (type === 'md') {
+            content = editor.value;
+            // Re-inject the raw base64 data for standard markdown export portability
+            content = content.replace(/\]\(local:(\d+)\)/g, (match, idStr) => {
+                const base64 = imageCache.get(parseInt(idStr));
+                return base64 ? `](${base64})` : match;
+            });
+            mimeType = 'text/markdown';
+        } else {
+            // Document CSS Variables forced to Light Mode for Exports
+            const exportVars = {
+                'ios': `:root { --doc-font: 'Inter Tight', -apple-system, sans-serif; --doc-bg: #FFFFFF; --doc-text: #000000; --doc-text-secondary: #8E8E93; --doc-tint: #007AFF; --doc-border: #E5E5EA; --doc-code-bg: #F4F4F5; --doc-code-font: ui-monospace, monospace; --doc-radius: 12px; --doc-h-spacing: -0.5px; --doc-h-weight: 600; --doc-line-height: 1.6; }`,
+                'academic': `:root { --doc-font: 'Merriweather', Georgia, serif; --doc-bg: #FDFBF7; --doc-text: #111111; --doc-text-secondary: #555555; --doc-tint: #800000; --doc-border: #DCD7CB; --doc-code-bg: #F0ECE1; --doc-code-font: ui-monospace, monospace; --doc-radius: 4px; --doc-h-spacing: 0px; --doc-h-weight: 700; --doc-line-height: 1.8; }`,
+                'notion': `:root { --doc-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; --doc-bg: #FFFFFF; --doc-text: #37352F; --doc-text-secondary: #787774; --doc-tint: #000000; --doc-border: #E9E9E7; --doc-code-bg: #F7F6F3; --doc-code-font: ui-monospace, monospace; --doc-radius: 4px; --doc-h-spacing: -0.02em; --doc-h-weight: 600; --doc-line-height: 1.6; }`,
+                'typewriter': `:root { --doc-font: 'Courier Prime', Courier, monospace; --doc-bg: #F4F4F0; --doc-text: #222222; --doc-text-secondary: #555555; --doc-tint: #0000EE; --doc-border: #222222; --doc-code-bg: #EAEAE5; --doc-code-font: 'Courier Prime', Courier, monospace; --doc-radius: 0px; --doc-h-spacing: 0px; --doc-h-weight: 700; --doc-line-height: 1.5; }`
+            };
+            const currentDocTheme = document.getElementById('preview').getAttribute('data-doc-theme') || 'ios';
+
+            const fontLinks = `<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400;1,700;1,900&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">`;
+            
+            const styles = `<style>
+                ${exportVars[currentDocTheme]}
+                body { font-family: var(--doc-font); line-height: var(--doc-line-height); color: var(--doc-text); background-color: var(--doc-bg); max-width: 800px; margin: 0 auto; padding: 2rem; } 
+                h1, h2, h3 { font-weight: var(--doc-h-weight); letter-spacing: var(--doc-h-spacing); margin-top: 1.2em; margin-bottom: 0.4em; color: var(--doc-text); } 
+                h1:first-child, h2:first-child { margin-top: 0; } 
+                code, pre { background: var(--doc-code-bg); border-radius: var(--doc-radius); font-family: var(--doc-code-font); } 
+                code { padding: 3px 6px; font-size: 0.9em; } 
+                pre { padding: 16px; overflow-x: auto; margin-bottom: 1em; border: 1px solid var(--doc-border); } 
+                pre code { padding: 0; border: none; } 
+                blockquote { border-left: 3px solid var(--doc-tint); padding-left: 16px; color: var(--doc-text-secondary); } 
+                img { max-width: 100%; border-radius: var(--doc-radius); box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin: 16px 0; display: block; } 
+                table { border-collapse: collapse; width: 100%; margin-bottom: 1em; border-radius: var(--doc-radius); overflow: hidden; } 
+                th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--doc-border); } 
+                th { font-weight: 600; background-color: var(--doc-code-bg); } 
+                hr { border: none; border-top: 1px solid var(--doc-border); margin: 2em 0; }
+                input[type="checkbox"] { accent-color: var(--doc-tint); width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; }
+                sup { vertical-align: super; font-size: 0.8em; }
+                .footnotes { margin-top: 2em; padding-top: 1em; border-top: 1px solid var(--doc-border); font-size: 0.9em; color: var(--doc-text-secondary); }
+                .footnotes ol { padding-left: 1.5em; }
+                .footnotes li { margin-bottom: 0.5em; }
+                .footnotes p { margin-bottom: 0; display: inline; }
+                .footnote-backref { text-decoration: none; color: var(--doc-tint); margin-left: 6px; font-family: var(--doc-code-font); font-size: 0.9em; }
+            </style>`;
+            
+            content = `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${note.title || 'Exported Document'}</title>\n${fontLinks}\n${styles}\n</head>\n<body>\n${preview.innerHTML}\n</body>\n</html>`;
+            mimeType = 'text/html';
+        }
+        
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // --- Absolute Scroll Anchoring ---
+    let isSyncingLeft = false, isSyncingRight = false;
+    editor.addEventListener('scroll', () => {
+        if (!isSyncingLeft && window.innerWidth > 768) {
+            isSyncingRight = true;
+            if (editor.scrollTop <= 0) preview.scrollTop = 0;
+            else if (editor.scrollTop + editor.clientHeight >= editor.scrollHeight) preview.scrollTop = preview.scrollHeight - preview.clientHeight;
+            else preview.scrollTop = (editor.scrollTop / (editor.scrollHeight - editor.clientHeight)) * (preview.scrollHeight - preview.clientHeight);
+        }
+        isSyncingLeft = false;
+    });
+    preview.addEventListener('scroll', () => {
+        if (!isSyncingRight && window.innerWidth > 768) {
+            isSyncingLeft = true;
+            if (preview.scrollTop <= 0) editor.scrollTop = 0;
+            else if (preview.scrollTop + preview.clientHeight >= preview.scrollHeight) editor.scrollTop = editor.scrollHeight - editor.clientHeight;
+            else editor.scrollTop = (preview.scrollTop / (preview.scrollHeight - preview.clientHeight)) * (editor.scrollHeight - editor.clientHeight);
+        }
+        isSyncingRight = false;
+    });
+
+    // --- Movable Boundary (iPad OS style) ---
+    let isResizing = false;
+    resizer.addEventListener('pointerdown', (e) => {
+        isResizing = true;
+        document.body.style.cursor = window.innerWidth > 768 ? 'col-resize' : 'row-resize';
+        editor.style.pointerEvents = 'none';
+        preview.style.pointerEvents = 'none';
+        resizer.setPointerCapture(e.pointerId);
+    });
+    document.addEventListener('pointermove', (e) => {
+        if (!isResizing) return;
+        if (window.innerWidth > 768) {
+            let newWidth = Math.max(10, Math.min((e.clientX / document.body.clientWidth) * 100, 90));
+            editorContainer.style.width = `${newWidth}%`;
+            preview.style.width = `${100 - newWidth}%`;
+        } else {
+            let newHeight = Math.max(10, Math.min((e.clientY / document.body.clientHeight) * 100, 90));
+            editorContainer.style.height = `${newHeight}%`;
+            preview.style.height = `${100 - newHeight}%`;
+        }
+    });
+    document.addEventListener('pointerup', (e) => {
+        if (isResizing) {
+            isResizing = false;
+            document.body.style.cursor = 'default';
+            editor.style.pointerEvents = 'auto';
+            preview.style.pointerEvents = 'auto';
+            resizer.releasePointerCapture(e.pointerId);
+        }
+    });
+
+    window.onload = async () => {
+        const count = await db.notes.count();
+        if (count === 0) {
+            await createNewNote();
+        } else {
+            const lastId = localStorage.getItem('notes-pro-active-note');
+            const noteExists = lastId ? await db.notes.get(parseInt(lastId)) : null;
+            if (noteExists) {
+                await switchNote(parseInt(lastId));
+            } else {
+                const notes = await db.notes.orderBy('updatedAt').reverse().toArray();
+                if (notes.length > 0) await switchNote(notes[0].id);
+            }
+        }
+    };
+</script>
+
+</body>
+</html>
