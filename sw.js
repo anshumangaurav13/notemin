@@ -3,7 +3,7 @@
    Bump CACHE_VERSION whenever app shell, JS, CSS, or vendor assets change.
    ========================================================================== */
 
-const CACHE_VERSION = 'notemin-v1';
+const CACHE_VERSION = 'notemin-v2';
 
 const CORE_ASSETS = [
   './',

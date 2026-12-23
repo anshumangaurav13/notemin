@@ -305,6 +305,10 @@ html, body {
   height: 100%;
   width: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   font-family: var(--font-ui);
   background-color: var(--ios-bg);
   color: var(--ios-text);
@@ -333,6 +337,9 @@ button {
   background: transparent;
   border: none;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
   display: inline-flex;
   align-items: center;
   justify-content: center;

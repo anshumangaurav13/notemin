@@ -22,6 +22,8 @@
   min-width: 0;
   height: 100%;
   overflow-y: auto;
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
   background: var(--doc-bg);
   color: var(--doc-text);
   font-family: var(--doc-font);
@@ -317,6 +319,8 @@
   border-radius: 0;
   background: transparent;
   overflow-x: auto;
+  overscroll-behavior-x: none;
+  touch-action: pan-x pan-y;
   font-size: 0.86em;
   line-height: 1.6;
 }
@@ -480,6 +484,8 @@
 /* Tables */
 .table-scroll {
   overflow-x: auto;
+  overscroll-behavior-x: none;
+  touch-action: pan-x pan-y;
   margin: 1.1em 0;
   border-radius: var(--doc-radius);
   border: 0.5px solid var(--doc-border);
@@ -531,6 +537,8 @@
 /* KaTeX Overflow Handling */
 .katex-display {
   overflow-x: auto;
+  overscroll-behavior-x: none;
+  touch-action: pan-x pan-y;
   overflow-y: hidden;
   padding: 6px 0;
 }

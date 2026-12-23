@@ -9,6 +9,7 @@
   width: 100%;
   position: relative;
   overflow: hidden;
+  overscroll-behavior: none;
   background: var(--ios-bg);
 }
 
@@ -40,6 +41,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .sidebar-header {
@@ -251,6 +254,8 @@
   flex-wrap: nowrap;
   gap: 5px;
   overflow-x: auto;
+  overscroll-behavior: none;
+  touch-action: pan-x;
   padding: 2px 22px 8px 14px;
   scrollbar-width: none;
   -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
@@ -314,8 +319,12 @@
 #note-list-wrap {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: none;
+  touch-action: pan-y;
   padding: 2px 10px 12px;
   -webkit-overflow-scrolling: touch;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .note-group-label {
@@ -1009,7 +1018,22 @@ body.focus-mode #btn-focus {
 
 @media (max-width: 768px) {
   body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
     height: var(--vvh, 100dvh);
+    overscroll-behavior: none;
+  }
+  #topbar,
+  #statusbar,
+  .sidebar-header,
+  .sidebar-footer,
+  .collections-bar {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .sidebar-overlay {
+    touch-action: none;
   }
   #sidebar,
   #sidebar.closed {
@@ -1044,7 +1068,7 @@ body.focus-mode #btn-focus {
     font-size: 16px;
   }
   .filter-select {
-    font-size: 14px;
+    font-size: 16px;
     padding: 5px 4px;
   }
 
@@ -1170,8 +1194,8 @@ body.focus-mode #btn-focus {
     font-size: 14px;
   }
   #statusbar #doc-theme-select {
-    max-width: 118px;
-    font-size: 13px;
+    max-width: 136px;
+    font-size: 16px;
   }
   #stat-words {
     font-size: 12.5px;

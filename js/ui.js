@@ -1572,6 +1572,14 @@ export class NotesApp {
       }
     });
 
+    // Prevent iOS Safari pinch-zoom gestures (iOS ignores user-scalable=no) without adding a non-passive touchmove listener
+    const preventGestureZoom = e => {
+      if (e.target && e.target.closest && e.target.closest('#graph-canvas')) return;
+      e.preventDefault();
+    };
+    document.addEventListener('gesturestart', preventGestureZoom, { passive: false });
+    document.addEventListener('gesturechange', preventGestureZoom, { passive: false });
+
     // Mobile visualViewport keyboard sync (keeps bottom format bar above soft keyboard)
     if (window.visualViewport) {
       const syncViewport = () => {
