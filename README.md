@@ -25,7 +25,7 @@ A fast, local-first Markdown notes app that lives in your browser. No accounts, 
 - **Attachments** — Drag and drop images or Markdown files straight into the editor; images are saved locally inside IndexedDB.
 - **Version history** — Automatic/manual note snapshots (up to 15 per note) in the Inspector panel.
 - **Templates** — Start from Blank, Meeting Notes, Daily Journal, Technical Spec, Research Paper, or Project Checklist.
-- **Themes & mobile support** — Auto / Light / Dark appearance, 5 accent colors, 5 document reading themes (iOS Default, Academic, Editorial, Typewriter, Warm Paper), responsive sheets, thumb format bar, and swipe gestures on touch screens.
+- **Themes & mobile support** — Auto / Light / Dark appearance, 5 accent colors, 16 dual-mode document reading themes (Default, Academic, Editorial, Typewriter, Warm Paper, Broadsheet, Swiss Grid, Solarized, Nord, Gruvbox, Catppuccin, Everforest, Rosé Pine, Tokyo Night, Dracula, Terminal), responsive sheets, thumb format bar, and swipe gestures on touch screens.
 
 ---
 
@@ -90,7 +90,7 @@ After visiting the live link once, `notemin` caches itself locally via a Service
 
 To install it like a native app:
 - **Desktop (Chrome / Edge):** Click the install icon in the address bar.
-- **iOS (Safari):** Tap **Share → Add to Home Screen**.
+- **Safari (mobile):** Tap **Share → Add to Home Screen**.
 - **Android (Chrome):** Tap **⋮ → Install app**.
 
 ---

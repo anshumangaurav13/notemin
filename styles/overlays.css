@@ -172,7 +172,7 @@
   transition: width var(--dur-normal) var(--ease-ios);
 }
 
-/* iOS Toggle Switch */
+/* Toggle Switch */
 .ios-switch {
   position: relative;
   width: 40px;
@@ -373,7 +373,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Generic iOS Modal Overlay ---------- */
+/* ---------- Generic Modal Overlay ---------- */
 .ios-modal-overlay {
   position: fixed;
   inset: 0;
@@ -808,7 +808,7 @@
 }
 
 @media (max-width: 768px) {
-  /* Transform Popover Menus into Native iOS 18 Bottom Action Sheets */
+  /* Transform Popover Menus into Bottom Action Sheets */
   .popover-menu {
     top: auto !important;
     left: 0 !important;
@@ -912,7 +912,7 @@
     flex-wrap: wrap;
   }
 
-  /* Prevent iOS auto-zoom in prompt & alert dialogs */
+  /* Prevent mobile auto-zoom in prompt & alert dialogs */
   .modal-form-body input {
     height: 42px;
     font-size: 16px;

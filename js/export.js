@@ -6,14 +6,7 @@ import { AppState } from './state.js';
 import { escapeHtml, sanitizeFilename, stripMarkdown } from './utils.js';
 import { renderMarkdown } from './markdown.js';
 import { db, getAllImages, getAllNotes } from './db.js';
-
-const EXPORT_DOC_THEMES = {
-  ios: `--doc-font: 'Inter Tight', -apple-system, sans-serif; --doc-bg: #FFFFFF; --doc-text: #111114; --doc-text-secondary: #5E5E66; --doc-tint: #D48A00; --doc-border: #E5E5EA; --doc-code-bg: #F3F4F6; --doc-code-font: 'JetBrains Mono', ui-monospace, monospace; --doc-radius: 11px; --doc-line-height: 1.66;`,
-  academic: `--doc-font: 'Merriweather', Georgia, serif; --doc-bg: #FCFBF7; --doc-text: #1B1A17; --doc-text-secondary: #58544B; --doc-tint: #8B1E24; --doc-border: #DFD9C9; --doc-code-bg: #F3EFE5; --doc-code-font: 'JetBrains Mono', ui-monospace, monospace; --doc-radius: 5px; --doc-line-height: 1.82;`,
-  notion: `--doc-font: -apple-system, BlinkMacSystemFont, 'Inter Tight', sans-serif; --doc-bg: #FFFFFF; --doc-text: #2F2E2B; --doc-text-secondary: #6F6D66; --doc-tint: #2F2E2B; --doc-border: #E8E7E4; --doc-code-bg: #F7F6F3; --doc-code-font: 'JetBrains Mono', ui-monospace, monospace; --doc-radius: 6px; --doc-line-height: 1.65;`,
-  typewriter: `--doc-font: 'Courier Prime', Courier, monospace; --doc-bg: #F3F2EC; --doc-text: #222220; --doc-text-secondary: #5B5A53; --doc-tint: #1A3A8A; --doc-border: #3A3A35; --doc-code-bg: #E8E6DE; --doc-code-font: 'Courier Prime', monospace; --doc-radius: 2px; --doc-line-height: 1.6;`,
-  sepia: `--doc-font: 'Merriweather', Georgia, serif; --doc-bg: #F6EFE2; --doc-text: #3B2E22; --doc-text-secondary: #75604B; --doc-tint: #A3551F; --doc-border: #DFD2BD; --doc-code-bg: #ECE3D3; --doc-code-font: 'JetBrains Mono', ui-monospace, monospace; --doc-radius: 8px; --doc-line-height: 1.78;`
-};
+import { getExportThemeVars } from './themes.js';
 
 function triggerDownload(content, filename, mimeType) {
   const blob = new Blob([content], { type: mimeType });
@@ -37,7 +30,7 @@ export function exportMarkdown(note) {
 
 export function exportHtml(note) {
   if (!note) return;
-  const theme = EXPORT_DOC_THEMES[AppState.prefs.docTheme] || EXPORT_DOC_THEMES.ios;
+  const theme = getExportThemeVars(AppState.prefs.docTheme);
   const bodyHtml = renderMarkdown(note.content || '', { forExport: true });
   const safeTitle = escapeHtml(note.title || 'Exported Document');
 

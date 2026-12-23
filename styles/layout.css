@@ -1,5 +1,5 @@
 /* ==========================================================================
-   notemin — iPadOS / iOS 18 Shell Layout, Sidebar & Navigation Bar
+   notemin — Shell Layout, Sidebar & Navigation Bar
    ========================================================================== */
 
 #app-shell {
@@ -123,7 +123,7 @@
   height: 15px;
 }
 
-/* iOS Spotlight Search Bar */
+/* Spotlight Search Bar */
 .search-box {
   position: relative;
   display: flex;
@@ -315,7 +315,7 @@
   background: rgba(255, 59, 48, 0.12);
 }
 
-/* Grouped iOS Notes List */
+/* Grouped Notes List */
 #note-list-wrap {
   flex: 1;
   overflow-y: auto;
@@ -1062,7 +1062,7 @@ body.focus-mode #btn-focus {
                 visibility 0s linear 0s;
   }
 
-  /* Prevent iOS Safari auto-zoom on focus */
+  /* Prevent mobile browser auto-zoom on focus */
   .search-box input {
     height: 38px;
     font-size: 16px;
@@ -1136,7 +1136,7 @@ body.focus-mode #btn-focus {
     font-size: 13px;
   }
 
-  /* Native iOS-proportioned top navigation bar */
+  /* Mobile-proportioned top navigation bar */
   #topbar {
     height: calc(54px + env(safe-area-inset-top, 0px));
     padding: env(safe-area-inset-top, 0px) 10px 0;
@@ -1173,7 +1173,7 @@ body.focus-mode #btn-focus {
     display: none;
   }
 
-  /* Native iOS bottom toolbar replacing cramped desktop status strip */
+  /* Mobile bottom toolbar replacing cramped desktop status strip */
   #statusbar {
     height: calc(52px + env(safe-area-inset-bottom, 0px));
     padding: 0 12px env(safe-area-inset-bottom, 0px);

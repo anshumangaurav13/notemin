@@ -2,10 +2,12 @@
    notemin — Explicit Application State & Event Bus
    ========================================================================== */
 
+import { DEFAULT_DOC_THEME, normalizeDocTheme } from './themes.js';
+
 const DEFAULT_PREFS = Object.freeze({
   theme: 'auto',          // 'auto' | 'light' | 'dark'
   accent: 'amber',        // 'amber' | 'blue' | 'indigo' | 'teal' | 'rose'
-  docTheme: 'ios',        // 'ios' | 'academic' | 'notion' | 'typewriter' | 'sepia'
+  docTheme: DEFAULT_DOC_THEME, // preview theme id from js/themes.js
   editorFont: 'mono',     // 'mono' | 'prose' | 'serif'
   editorFontSize: 14.5,   // 12..22
   previewFontSize: 15.5,  // 13..22
@@ -26,11 +28,13 @@ function loadPersistedPrefs() {
   try {
     const raw = localStorage.getItem('notes-pro-prefs-v3');
     if (raw) {
-      return { ...DEFAULT_PREFS, ...JSON.parse(raw) };
+      const merged = { ...DEFAULT_PREFS, ...JSON.parse(raw) };
+      merged.docTheme = normalizeDocTheme(merged.docTheme);
+      return merged;
     }
     // Migrate legacy v2 preferences if present
     const legacyTheme = localStorage.getItem('notes-pro-theme') || 'auto';
-    const legacyDoc = localStorage.getItem('notes-pro-doc-theme') || 'ios';
+    const legacyDoc = normalizeDocTheme(localStorage.getItem('notes-pro-doc-theme'));
     return { ...DEFAULT_PREFS, theme: legacyTheme, docTheme: legacyDoc };
   } catch {
     return { ...DEFAULT_PREFS };
@@ -65,7 +69,9 @@ export function emit(event, payload) {
 }
 
 export function updatePrefs(patch) {
-  AppState.prefs = { ...AppState.prefs, ...patch };
+  const next = { ...AppState.prefs, ...patch };
+  if ('docTheme' in patch) next.docTheme = normalizeDocTheme(patch.docTheme);
+  AppState.prefs = next;
   try {
     localStorage.setItem('notes-pro-prefs-v3', JSON.stringify(AppState.prefs));
   } catch {

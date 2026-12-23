@@ -1,5 +1,5 @@
 /* ==========================================================================
-   notemin — iOS 18 Design Tokens & Theme Architecture
+   notemin — Design Tokens & Theme Architecture
    ========================================================================== */
 
 :root {
@@ -46,7 +46,7 @@
   --ios-highlight: rgba(255, 214, 10, 0.42);
   --ios-active-line: rgba(118, 118, 128, 0.06);
 
-  /* Default Accent Tint: iOS Amber/Notes Gold (switchable) */
+  /* Default Accent Tint: Amber/Notes Gold (switchable) */
   --ios-tint: #D48A00;
   --ios-tint-hover: #B87600;
   --ios-tint-soft: rgba(212, 138, 0, 0.13);

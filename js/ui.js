@@ -3,6 +3,7 @@
    ========================================================================== */
 
 import { AppState, on, updatePrefs, setSaveStatus } from './state.js';
+import { DOC_THEMES, normalizeDocTheme, populateDocThemeSelect } from './themes.js';
 import {
   db,
   getAllNotes,
@@ -66,7 +67,7 @@ export function showToast(message, { actionLabel, onAction, duration = 3000 } = 
   }, duration);
 }
 
-/* ---------- Custom iOS Alert & Prompt ---------- */
+/* ---------- Custom Alert & Prompt ---------- */
 function showConfirm({ title, message, confirmLabel = 'Confirm', danger = true }) {
   return new Promise(resolve => {
     const modal = document.getElementById('alert-modal');
@@ -159,7 +160,8 @@ export class NotesApp {
       statRead: document.getElementById('stat-read'),
       statTasks: document.getElementById('stat-tasks'),
       btnUndo: document.getElementById('btn-undo'),
-      btnRedo: document.getElementById('btn-redo')
+      btnRedo: document.getElementById('btn-redo'),
+      docThemeSelect: document.getElementById('doc-theme-select')
     };
 
     this.findMatches = [];
@@ -211,6 +213,7 @@ export class NotesApp {
     this.bindEvents();
     this.buildTablePickerGrid();
     this.buildTemplateGrid();
+    populateDocThemeSelect(this.el.docThemeSelect);
     this.subscribeState();
   }
 
@@ -280,8 +283,9 @@ export class NotesApp {
     });
 
     // Document preview theme
-    this.el.preview.setAttribute('data-doc-theme', prefs.docTheme);
-    document.getElementById('doc-theme-select').value = prefs.docTheme;
+    const resolvedDocTheme = normalizeDocTheme(prefs.docTheme);
+    this.el.preview.setAttribute('data-doc-theme', resolvedDocTheme);
+    if (this.el.docThemeSelect) this.el.docThemeSelect.value = resolvedDocTheme;
 
     // Typography & spacing vars
     document.documentElement.style.setProperty('--editor-font-size', `${prefs.editorFontSize}px`);
@@ -999,14 +1003,17 @@ export class NotesApp {
       { title: 'Export Standalone HTML', sub: 'Styled web page', icon: 'file-code', run: () => exportHtml(active) },
       { title: 'Print / Save PDF', sub: 'Open print dialog', icon: 'printer', run: () => window.print() },
       { title: 'Export Full Vault (.json)', sub: 'Backup all notes & images', icon: 'archive', run: () => exportVaultJson() },
-      { title: 'Theme: Academic Paper', sub: 'Document style', icon: 'book-open', run: () => updatePrefs({ docTheme: 'academic' }) },
-      { title: 'Theme: Warm Paper (Sepia)', sub: 'Document style', icon: 'palette', run: () => updatePrefs({ docTheme: 'sepia' }) },
-      { title: 'Theme: Typewriter', sub: 'Document style', icon: 'type', run: () => updatePrefs({ docTheme: 'typewriter' }) }
+      ...DOC_THEMES.map(theme => ({
+        title: `Theme: ${theme.label}`,
+        sub: `Preview style · ${theme.group}`,
+        icon: theme.icon,
+        run: () => updatePrefs({ docTheme: theme.id })
+      }))
     ];
 
     actions
       .filter(a => !q || a.title.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q))
-      .slice(0, q ? 10 : 8)
+      .slice(0, q ? 16 : 8)
       .forEach(a => items.push({ group: 'Commands', ...a }));
 
     if (q && !matchingNotes.some(n => (n.title || '').toLowerCase() === q)) {
@@ -1590,7 +1597,7 @@ export class NotesApp {
       }
     });
 
-    // Prevent iOS Safari pinch-zoom gestures (iOS ignores user-scalable=no) without adding a non-passive touchmove listener
+    // Prevent WebKit pinch-zoom gestures without adding a non-passive touchmove listener
     const preventGestureZoom = e => {
       if (e.target && e.target.closest && e.target.closest('#graph-canvas')) return;
       e.preventDefault();
@@ -1613,7 +1620,7 @@ export class NotesApp {
       syncViewport();
     }
 
-    // Native iOS edge swipe gestures for sidebar & inspector
+    // Edge swipe gestures for sidebar & inspector
     let touchStartX = 0;
     let touchStartY = 0;
     let trackingSwipe = false;

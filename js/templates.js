@@ -82,7 +82,7 @@ Describe the problem, user impact, and core design goals.
 
 \`\`\`mermaid
 flowchart LR
-  Client[iOS Client] --> Store[(IndexedDB)]
+  Client[Web Client] --> Store[(IndexedDB)]
   Client --> Parser[Markdown Engine]
   Parser --> View[Live Preview]
 \`\`\`
@@ -167,7 +167,7 @@ export const STARTER_NOTES = [
     titleLocked: true,
     content: `# Welcome to notemin
 
-A fast, offline-first Markdown workspace designed with authentic iOS clarity. Everything stays locally in your browser via IndexedDB. #guide #welcome
+A fast, offline-first Markdown workspace built for clarity and focus. Everything stays locally in your browser via IndexedDB. #guide #welcome
 
 > [!TIP]
 > Press \`⌘K\` (or \`Ctrl+K\`) anytime to open the **Command Palette**, search across every note, jump to headings, or switch themes.

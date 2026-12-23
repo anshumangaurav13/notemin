@@ -3,7 +3,7 @@
    Bump CACHE_VERSION whenever app shell, JS, CSS, or vendor assets change.
    ========================================================================== */
 
-const CACHE_VERSION = 'notemin-v3';
+const CACHE_VERSION = 'notemin-v4';
 
 const CORE_ASSETS = [
   './',
@@ -20,6 +20,7 @@ const CORE_ASSETS = [
   './styles/preview.css',
   './styles/overlays.css',
   './js/state.js',
+  './js/themes.js',
   './js/utils.js',
   './js/db.js',
   './js/highlighter.js',

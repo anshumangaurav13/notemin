@@ -12,7 +12,7 @@
   position: relative;
 }
 
-/* Collapsible iPadOS Writing Format Bar */
+/* Collapsible Writing Format Bar */
 #format-bar {
   display: flex;
   align-items: center;
@@ -322,7 +322,7 @@
 }
 
 @media (max-width: 768px) {
-  /* Move format bar into the thumb zone (like iOS Notes keyboard accessory!) */
+  /* Move format bar into the thumb zone */
   #editor-container .editor-scroll-wrap {
     order: 1;
   }
@@ -362,7 +362,7 @@
     font-size: 16px;
     line-height: 1.62;
   }
-  /* Full-width Find Bar on mobile with 16px input (no iOS zoom) */
+  /* Full-width Find Bar on mobile with 16px input (prevent auto-zoom) */
   #find-bar {
     left: 10px;
     right: 10px;
