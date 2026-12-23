@@ -21,7 +21,7 @@
   width: 50%;
   min-width: 0;
   height: 100%;
-  overflow-y: auto;
+  overflow: auto;
   overscroll-behavior: none;
   touch-action: pan-x pan-y;
   background: var(--doc-bg);
@@ -32,6 +32,44 @@
   transition: background-color var(--dur-normal) var(--ease-ios),
               color var(--dur-normal) var(--ease-ios);
   -webkit-overflow-scrolling: touch;
+}
+
+.preview-zoom-sizer {
+  position: relative;
+  min-width: 100%;
+  min-height: 100%;
+}
+
+.preview-zoom-content {
+  transform-origin: 0 0;
+  will-change: auto;
+}
+
+#preview.is-zooming .preview-zoom-content {
+  will-change: transform;
+}
+
+.preview-zoom-badge {
+  position: absolute;
+  right: 16px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--ios-glass-strong);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 0.5px solid var(--ios-separator);
+  box-shadow: var(--ios-shadow-sm);
+  color: var(--ios-text);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.preview-zoom-badge[hidden] {
+  display: none;
 }
 
 .preview-inner {

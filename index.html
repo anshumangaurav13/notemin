@@ -249,8 +249,13 @@
         <div id="resizer" role="separator" aria-orientation="vertical" aria-label="Resize editor and preview"></div>
 
         <section id="preview" aria-label="Rendered preview">
-          <div class="preview-inner" id="preview-inner"></div>
+          <div class="preview-zoom-sizer" id="preview-zoom-sizer">
+            <div class="preview-zoom-content" id="preview-zoom-content">
+              <div class="preview-inner" id="preview-inner"></div>
+            </div>
+          </div>
         </section>
+        <button type="button" id="preview-zoom-badge" class="preview-zoom-badge" hidden aria-label="Reset document zoom" title="Tap to reset zoom">100%</button>
       </main>
 
       <!-- Right Inspector Drawer -->

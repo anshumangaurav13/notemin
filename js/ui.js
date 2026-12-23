@@ -33,6 +33,7 @@ import {
 import { renderMarkdown, hydrateMermaidDiagrams } from './markdown.js';
 import { EditorController } from './editor.js';
 import { KnowledgeGraph } from './graph.js';
+import { PreviewZoomController } from './preview-zoom.js';
 import { NOTE_TEMPLATES, STARTER_NOTES } from './templates.js';
 import {
   exportMarkdown,
@@ -191,8 +192,18 @@ export class NotesApp {
       }
     });
 
+    this.previewZoom = new PreviewZoomController(
+      this.el.preview,
+      document.getElementById('preview-zoom-sizer'),
+      document.getElementById('preview-zoom-content'),
+      document.getElementById('preview-zoom-badge')
+    );
+
     this.debouncedSave = debounce(() => this.persistActiveNote(), 420);
-    this.debouncedMermaid = debounce(() => hydrateMermaidDiagrams(this.el.previewInner), 350);
+    this.debouncedMermaid = debounce(async () => {
+      await hydrateMermaidDiagrams(this.el.previewInner);
+      this.previewZoom?.syncHeight();
+    }, 350);
     this.debouncedInspector = debounce(() => {
       if (AppState.prefs.inspectorOpen) this.renderInspector();
     }, 320);
@@ -289,7 +300,11 @@ export class NotesApp {
     document.getElementById('btn-scroll-sync').classList.toggle('active', Boolean(prefs.scrollSync));
 
     // View mode
+    const prevView = this.el.mainArea.getAttribute('data-view');
     this.el.mainArea.setAttribute('data-view', prefs.viewMode);
+    if (prevView && prevView !== prefs.viewMode && prefs.viewMode === 'edit') {
+      this.previewZoom?.reset();
+    }
     document.querySelectorAll('.mode-switch button').forEach(b => {
       b.classList.toggle('active', b.dataset.mode === prefs.viewMode);
     });
@@ -332,6 +347,8 @@ export class NotesApp {
   async switchNote(id) {
     const note = await getNoteById(id);
     if (!note) return;
+
+    this.previewZoom?.reset();
 
     AppState.activeNoteId = note.id;
     localStorage.setItem('notes-pro-active-note', String(note.id));
@@ -445,6 +462,7 @@ export class NotesApp {
   renderPreview(content) {
     this.el.previewInner.innerHTML = renderMarkdown(content);
     if (window.lucide) lucide.createIcons({ nodes: [this.el.previewInner] });
+    this.previewZoom?.syncHeight();
     this.debouncedMermaid();
   }
 
@@ -1580,10 +1598,11 @@ export class NotesApp {
     document.addEventListener('gesturestart', preventGestureZoom, { passive: false });
     document.addEventListener('gesturechange', preventGestureZoom, { passive: false });
 
-    // Mobile visualViewport keyboard sync (keeps bottom format bar above soft keyboard)
+    // Tablet / mobile visualViewport keyboard sync (keeps bottom format bar above soft keyboard even in freeform windows)
     if (window.visualViewport) {
+      const coarsePointer = window.matchMedia('(pointer: coarse)');
       const syncViewport = () => {
-        if (window.innerWidth <= 768) {
+        if (window.innerWidth <= 768 || coarsePointer.matches) {
           document.documentElement.style.setProperty('--vvh', `${Math.round(window.visualViewport.height)}px`);
         } else {
           document.documentElement.style.removeProperty('--vvh');
