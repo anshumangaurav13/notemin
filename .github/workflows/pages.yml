@@ -31,13 +31,29 @@ jobs:
           for f in js/*.js; do
             node --input-type=module --check < "$f"
           done
+          node --check sw.js
 
       - name: Stage static site artifact
         run: |
           mkdir -p _site
-          cp index.html _site/
-          cp -r js styles _site/
+          cp index.html manifest.webmanifest sw.js _site/
+          cp -r js styles icons vendor _site/
           touch _site/.nojekyll
+
+      - name: Verify Service Worker precache paths
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const sw = fs.readFileSync("_site/sw.js", "utf8");
+            const assets = [...sw.matchAll(/'\''\.\/([^'\'']*)'\''/g)].map(m => m[1]).filter(Boolean);
+            const missing = assets.filter(a => !fs.existsSync(path.join("_site", a)));
+            if (missing.length) {
+              console.error("Missing SW assets:", missing);
+              process.exit(1);
+            }
+            console.log(`Verified ${assets.length} SW assets in _site/`);
+          '
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

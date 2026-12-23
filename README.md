@@ -9,6 +9,7 @@ A fast, local-first Markdown notes app that lives in your browser. No accounts, 
 ## Why notemin?
 
 - **Private by default** — Everything is stored locally in your browser's IndexedDB (`NotesProDB`). Nothing is uploaded anywhere.
+- **Works fully offline** — Installable PWA with a Service Worker and locally vendored libraries. After your first visit, zero internet connection is required.
 - **No build step** — Standard HTML, CSS, and native ES modules served straight to the browser.
 - **Made for real writing** — Split-screen editing, live preview, wiki-links, math, diagrams, task lists, and a knowledge graph in one clean interface.
 - **You own your data** — Export any note as Markdown, standalone HTML, or PDF (via Print), or back up your entire vault as a single `.json` file.
@@ -80,9 +81,17 @@ To back up or move your notes: click the **Share / Export** icon → **Export Va
 
 ---
 
-## Offline Note
+## Offline & Install as an App
 
-Your notes themselves are always stored locally, **but** the app currently loads a few libraries (`dexie`, `marked`, `katex`, `mermaid`, `lucide`) and optional Google Fonts from CDNs. An active internet connection is still recommended on first load until those dependencies are vendored locally.
+After visiting the live link once, `notemin` caches itself locally via a Service Worker (`sw.js`) and runs completely offline — including Markdown rendering, icons, KaTeX math (+ `woff2` fonts), and Mermaid diagrams. All third-party libraries are pinned and vendored under `vendor/`, with zero external font or CDN requests on load:
+
+- `marked` `18.4.4`, `marked-footnote` `1.4.0`, `marked-katex-extension` `5.1.13`
+- `dexie` `4.4.7`, `katex` `0.16.8` (`woff2` fonts only), `lucide` `1.96.0`, `mermaid` `11.17.2`
+
+To install it like a native app:
+- **Desktop (Chrome / Edge):** Click the install icon in the address bar.
+- **iOS (Safari):** Tap **Share → Add to Home Screen**.
+- **Android (Chrome):** Tap **⋮ → Install app**.
 
 ---
 
@@ -90,10 +99,14 @@ Your notes themselves are always stored locally, **but** the app currently loads
 
 ```text
 notemin/
-├── .github/workflows/pages.yml   # Checks JS syntax and deploys to GitHub Pages
-├── index.html                    # App shell linking CSS and ES module entry point
+├── .github/workflows/pages.yml   # Checks syntax, verifies SW assets, deploys to GitHub Pages
+├── index.html                    # App shell linking CSS, manifest, vendor libs, and ES modules
+├── manifest.webmanifest          # PWA manifest
+├── sw.js                         # Offline-first Service Worker (cache-first vendor, SWR app code)
+├── icons/                        # SVG + PNG app icons (including maskable & apple-touch-icon)
 ├── js/                           # Native ES modules (db, editor, markdown, graph, export, ui…)
 ├── styles/                       # Modular CSS (tokens, layout, editor, preview, overlays)
+├── vendor/                       # Locally vendored, pinned JS/CSS/font dependencies
 └── legacy/
     └── notemin.original.html     # Original single-file baseline
 ```

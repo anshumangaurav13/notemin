@@ -21,7 +21,7 @@ let headingSlugCounts = new Map();
 let taskCounter = 0;
 
 function ensureMarkedConfigured() {
-  if (configured) return;
+  if (configured || typeof marked === 'undefined') return;
   configured = true;
 
   marked.setOptions({ gfm: true, breaks: true });
@@ -192,6 +192,9 @@ function preprocessInlineSyntax(markdown, existingTitlesSet) {
 }
 
 export function renderMarkdown(markdown, { forExport = false } = {}) {
+  if (typeof marked === 'undefined') {
+    return `<pre class="mermaid-fallback">${escapeHtml(String(markdown ?? ''))}</pre>`;
+  }
   ensureMarkedConfigured();
   headingSlugCounts = new Map();
   taskCounter = 0;
@@ -215,7 +218,7 @@ export function renderMarkdown(markdown, { forExport = false } = {}) {
   return marked.parse(processed);
 }
 
-/* Render Mermaid diagrams gracefully when CDN library is available */
+/* Render Mermaid diagrams when the local Mermaid bundle is available */
 let mermaidSeq = 0;
 export async function hydrateMermaidDiagrams(container) {
   const blocks = container.querySelectorAll('.mermaid-wrap[data-mermaid]');

@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="notemin">
 <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>notemin</title>
 
 <!-- Early theme hydration to prevent flash -->
@@ -27,18 +30,15 @@
 })();
 </script>
 
-<!-- External Core Libraries (graceful fallbacks included for offline use) -->
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/marked-footnote/dist/index.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/marked-katex-extension/lib/index.umd.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dexie/dist/dexie.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+<!-- Vendored Core Libraries (pinned locally for offline-first PWA use) -->
+<script src="vendor/marked/marked.min.js"></script>
+<script src="vendor/marked-footnote/index.umd.min.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/marked-katex-extension/index.umd.js"></script>
+<script src="vendor/dexie/dexie.min.js"></script>
+<script src="vendor/lucide/lucide.min.js"></script>
+<script src="vendor/mermaid/mermaid.min.js" defer></script>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
 
 <link rel="stylesheet" href="styles/tokens.css">
 <link rel="stylesheet" href="styles/layout.css">
