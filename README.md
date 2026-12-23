@@ -9,7 +9,7 @@ A fast, local-first Markdown notes app that lives in your browser. No accounts, 
 ## Why notemin?
 
 - **Private by default** — Everything is stored locally in your browser's IndexedDB (`NotesProDB`). Nothing is uploaded anywhere.
-- **Nothing to install** — Open the live link, or download `dist/notemin.html` and double-click it.
+- **No build step** — Standard HTML, CSS, and native ES modules served straight to the browser.
 - **Made for real writing** — Split-screen editing, live preview, wiki-links, math, diagrams, task lists, and a knowledge graph in one clean interface.
 - **You own your data** — Export any note as Markdown, standalone HTML, or PDF (via Print), or back up your entire vault as a single `.json` file.
 
@@ -33,20 +33,16 @@ A fast, local-first Markdown notes app that lives in your browser. No accounts, 
 ### Option 1: Use it online
 Visit **[https://anshumangaurav13.github.io/notemin/](https://anshumangaurav13.github.io/notemin/)**. That's it.
 
-### Option 2: Run the prebuilt file locally
-1. Download [`dist/notemin.html`](dist/notemin.html) from this repository.
-2. Double-click it to open it in any modern browser.
-
-### Option 3: Build from source
-Requires Python 3 and Node.js (used by `build.py` for syntax checking).
+### Option 2: Run locally
+Because `notemin` uses native ES modules (`<script type="module">`), serve the folder over a local HTTP server rather than opening `index.html` via `file://`:
 
 ```bash
 git clone https://github.com/anshumangaurav13/notemin.git
 cd notemin
-python build.py
+python3 -m http.server 8000
 ```
 
-This compiles `src/` into `dist/notemin.html` and verifies the bundled JavaScript with `node --check`.
+Then open **http://localhost:8000** in your browser. (VS Code Live Server or `npx serve` also work.)
 
 ---
 
@@ -94,14 +90,10 @@ Your notes themselves are always stored locally, **but** the app currently loads
 
 ```text
 notemin/
-├── .github/workflows/pages.yml   # Builds and deploys to GitHub Pages
-├── build.py                      # Bundles src/ into dist/notemin.html + runs node --check
-├── dist/
-│   └── notemin.html              # Single-file compiled app (staged as index.html on deploy)
-├── legacy/
-│   └── notemin.original.html     # Original baseline version
-└── src/
-    ├── index.html                # HTML shell with inline build placeholders
-    ├── js/                       # Modular app code (db, editor, markdown, graph, export, ui…)
-    └── styles/                   # CSS tokens, layout, editor, preview, overlays
+├── .github/workflows/pages.yml   # Checks JS syntax and deploys to GitHub Pages
+├── index.html                    # App shell linking CSS and ES module entry point
+├── js/                           # Native ES modules (db, editor, markdown, graph, export, ui…)
+├── styles/                       # Modular CSS (tokens, layout, editor, preview, overlays)
+└── legacy/
+    └── notemin.original.html     # Original single-file baseline
 ```

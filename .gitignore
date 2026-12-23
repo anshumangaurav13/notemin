@@ -2,12 +2,6 @@
 __pycache__/
 *.py[cod]
 
-# Build scratch artifacts
-dist/_bundle_check.js
-
-# Dependencies (if vendoring/tooling is added later)
-node_modules/
-
 # OS / Editor files
 .DS_Store
 Thumbs.db

@@ -21,23 +21,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
 
-      - name: Build single-file bundle
-        run: python build.py
+      - name: Check JS module syntax
+        run: |
+          for f in js/*.js; do
+            node --input-type=module --check < "$f"
+          done
 
-      - name: Stage Pages artifact
+      - name: Stage static site artifact
         run: |
           mkdir -p _site
-          cp dist/notemin.html _site/index.html
+          cp index.html _site/
+          cp -r js styles _site/
           touch _site/.nojekyll
 
       - name: Setup Pages
